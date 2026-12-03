@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RumbleTrain - Firebase Connection Test</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Graduate&display=swap" rel="stylesheet">
+
+<style>
+/* ======================================================
+   FIREBASE TEST PAGE STYLING
+   ====================================================== */
+*{box-sizing:border-box}
+body{margin:0;padding:30px;background:#101010;color:#eee;font-family:Arial,sans-serif}
+main{max-width:1100px;margin:auto}
+h1,h2{font-family:Graduate,serif}
+h1{color:#fff;font-size:25px}
+h2{font-size:17px}
+.panel{background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:20px;margin-bottom:15px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:#242424;border:1px solid #444;border-radius:8px;padding:16px}
+.label{color:#aaa;font-size:12px;text-transform:uppercase}
+.value{font-family:Graduate,serif;font-size:28px;margin-top:8px}
+.success{color:#79d995}
+.error{color:#ff7777}
+.loading{color:#eac66b}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #333}
+th{background:#303030}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.5}
+</style>
+</head>
+
+<body>
+<main>
+<h1>RUMBLETRAIN - FIREBASE TEST</h1>
+
+<div class="panel">
+  <h2 id="status" class="loading">CONNECTING TO FIREBASE...</h2>
+  <div class="stats">
+    <div class="stat"><div class="label">Rosters</div><div class="value" id="rosters">--</div></div>
+    <div class="stat"><div class="label">Player Positions</div><div class="value" id="positions">--</div></div>
+    <div class="stat"><div class="label">Total Documents</div><div class="value" id="total">--</div></div>
+    <div class="stat"><div class="label">Load Time</div><div class="value" id="time">--</div></div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>BRETONNIAN - PLAYER POSITIONS</h2>
+  <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Position</th><th>MA</th><th>ST</th><th>AG</th><th>PA</th><th>AV</th><th>Cost</th><th>Max</th></tr></thead>
+      <tbody id="players"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>CONNECTION LOG</h2>
+  <pre id="log">Starting Firebase connection test...</pre>
+</div>
+</main>
+
+<script type="module">
+// ======================================================
+// FIREBASE PUBLIC CONNECTION TEST
+// ======================================================
+const start = performance.now();
+const el = id => document.getElementById(id);
+const log = message => { el("log").textContent += "\n" + message; };
+
+try {
+  // Load Shared Firebase Reference Module
+  const { loadFirebaseReference, getFirebaseRosterRules, getFirebaseBasePositions } = await import("../shared/firebase-reference.js");
+
+  log("SUCCESS: Firebase module loaded.");
+
+  // Retrieve Reference Data
+  const data = await loadFirebaseReference();
+  const roster = await getFirebaseRosterRules("Bretonnian");
+  const positions = await getFirebaseBasePositions("Bretonnian");
+
+  el("rosters").textContent = data.rosterRules.length;
+  el("positions").textContent = data.basePositions.length;
+  el("total").textContent = data.rosterRules.length + data.basePositions.length;
+  el("time").textContent = Math.round(performance.now() - start) + "ms";
+
+  // Validate Expected Record Counts
+  if (data.rosterRules.length !== 31) throw new Error("Unexpected roster count.");
+  if (data.basePositions.length !== 163) throw new Error("Unexpected player position count.");
+  if (!roster || positions.length !== 4) throw new Error("Bretonnian reference data incomplete.");
+
+  // Display Sample Player Positions
+  positions.forEach(p => {
+    const tr = document.createElement("tr");
+    [p.position,p.ma,p.st,p.ag,p.pa,p.av,p.cost.toLocaleString(),p.max].forEach(v => {
+      const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+    });
+    el("players").appendChild(tr);
+  });
+
+  log("SUCCESS: 31 roster documents retrieved.");
+  log("SUCCESS: 163 player position documents retrieved.");
+  log("SUCCESS: Bretonnian reference data retrieved.");
+  log("SUCCESS: All reference data counts verified.");
+  log("ALL PUBLIC FIREBASE CONNECTION TESTS PASSED.");
+
+  el("status").textContent = "FIREBASE CONNECTION SUCCESSFUL";
+  el("status").className = "success";
+
+} catch (error) {
+  el("status").textContent = "FIREBASE CONNECTION FAILED";
+  el("status").className = "error";
+  log("ERROR: " + (error.message || error));
+  console.error(error);
+}
+</script>
+</body>
+</html>
