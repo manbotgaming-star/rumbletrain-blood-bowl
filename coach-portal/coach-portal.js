@@ -5386,6 +5386,16 @@ reviewButton.onclick=function(){
     return;
   }
 
+  // =====================================================
+  // NORMAL GAME - EXACTLY ONE MVP REQUIRED
+  // =====================================================
+  const normalMvpCount=Array.from(body.querySelectorAll('.coach-submit-mvp')).filter(el=>el.value==='1').length;
+  if(normalMvpCount!==1){
+    message.classList.add('is-error');
+    message.textContent='Select exactly one player to receive the MVP award.';
+    return;
+  }
+
   const injuryCells=Array.from(body.querySelectorAll('.coach-submit-injury-cell'));
 
   const missingLasting=injuryCells.find(function(cell){
