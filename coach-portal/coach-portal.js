@@ -4383,12 +4383,16 @@ async function openCoachGameSubmissionPreview(launchButton){
     homeStalled.value='';
     awayStalled.value='';
     // =====================================================
-    // FORFEIT - DEFAULT TO GAME PLAYED
+    // FORFEIT - APPLY PLANNED SEASON WITHDRAWAL
     // =====================================================
-    homeForfeit.value='No';
-    awayForfeit.value='No';
-    homeForfeit.disabled=false;
-    awayForfeit.disabled=false;
+    const withdrawalPlan=result.withdrawalPlan||null;
+    const plannedForfeit=withdrawalPlan&&withdrawalPlan.planned===true&&withdrawalPlan.winningCoach===true;
+    
+    homeForfeit.value=plannedForfeit?withdrawalPlan.homeForfeit:'No';
+    awayForfeit.value=plannedForfeit?withdrawalPlan.awayForfeit:'No';
+    homeForfeit.disabled=!!plannedForfeit;
+    awayForfeit.disabled=!!plannedForfeit;
+    
     homeScore.disabled=false;
     awayScore.disabled=false;
     homeStalled.disabled=false;
