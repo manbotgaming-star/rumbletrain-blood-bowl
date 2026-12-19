@@ -1084,6 +1084,7 @@ function renderCoachPortal(data) {
     team,
     management
   );
+  renderCoachJourneymanSettings(data.journeymanSettings||{});
 
   // ---------------------------------------------------
   // TEAM LOGO
@@ -1481,6 +1482,49 @@ function renderCoachManagement(team, management) {
         });
     };
   });
+}
+
+// =====================================================
+// JOURNEYMAN DEFAULT - SHOW ONLY FOR MULTI-LINEMAN ROSTERS
+// =====================================================
+function renderCoachJourneymanSettings(settings){
+  const box=document.getElementById('coach-journeyman-settings');
+  const picker=document.getElementById('coach-journeyman-default');
+  const save=document.getElementById('coach-journeyman-save');
+  const message=document.getElementById('coach-journeyman-message');
+  if(!box||!picker||!save||!message) return;
+
+  const options=Array.isArray(settings.options)?settings.options:[];
+  box.hidden=options.length<2;
+  if(box.hidden) return;
+
+  picker.innerHTML='';
+  options.forEach(item=>{
+    const option=document.createElement('option');
+    option.value=String(item.positionKey||'');
+    option.textContent=String(item.position||item.positionKey||'');
+    picker.appendChild(option);
+  });
+  picker.value=settings.activePositionKey||options[0].positionKey;
+  let saved=String(settings.savedPositionKey||'');
+  save.disabled=picker.value===saved;
+  message.textContent='Changes apply to newly created Journeymen only.';
+
+  picker.onchange=()=>{save.disabled=picker.value===saved;message.textContent='Changes apply to newly created Journeymen only.';};
+  save.onclick=async()=>{
+    const code=sessionStorage.getItem(SESSION_KEY)||'';
+    if(!code){message.textContent='Session expired. Please log in again.';return;}
+    const selected=picker.value;
+    save.disabled=true;
+    message.textContent='Saving default...';
+    try{
+      const result=await coachApiPlayerRequest('coachjourneymandefault',{code:code,positionKey:selected},'Unable to save Journeyman default.');
+      if(!result||result.ok!==true) throw new Error(result&&result.error||'Save failed.');
+      saved=result.positionKey;
+      message.textContent='Saved: '+result.position+'. Future Journeymen will use this type.';
+    }catch(error){message.textContent=error&&error.message||'Unable to save default.';}
+    finally{save.disabled=picker.value===saved;}
+  };
 }
 
 // =====================================================
