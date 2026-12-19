@@ -4318,9 +4318,26 @@ async function openCoachGameSubmissionPreview(launchButton){
     const notes=document.getElementById('coach-game-submission-notes');
 
     // =====================================================
+    // FORFEIT WINNINGS - WINNING COACH D6
+    // =====================================================
+    const winningsWrap=document.createElement('div');
+    winningsWrap.hidden=true;
+    winningsWrap.style.cssText='padding:12px;margin:12px 0;border:1px solid #777;border-radius:6px;';
+    winningsWrap.innerHTML='<label for="coach-forfeit-winnings" style="font-weight:bold;">FORFEIT WINNINGS — D6 ROLL</label> <select id="coach-forfeit-winnings"><option value="">Select D6</option>'+[1,2,3,4,5,6].map(n=>'<option value="'+n+'">'+n+'</option>').join('')+'</select> <strong id="coach-forfeit-winnings-total">0 GP</strong>';
+    const winningsRoll=winningsWrap.querySelector('select');
+    const winningsTotal=winningsWrap.querySelector('#coach-forfeit-winnings-total');
+    winningsRoll.addEventListener('change',()=>{winningsTotal.textContent=((Number(winningsRoll.value)||0)*10000).toLocaleString('en-GB')+' GP';});
+
+    // =====================================================
     // INDUCEMENTS
     // =====================================================
     const inducementBody=document.getElementById('coach-game-submission-inducements');
+
+    // FORFEIT WINNINGS - DISPLAY ABOVE INDUCEMENTS TABLE
+    const inducementTable=inducementBody.closest('table');
+    if(!inducementTable) throw new Error('Inducements table not found.');
+    inducementTable.before(winningsWrap);
+    
     const inducementRole=document.getElementById('coach-submit-inducement-role');
     const inducementDifference=document.getElementById('coach-submit-inducement-difference');
     const inducementHighSpend=document.getElementById('coach-submit-inducement-high-spend');
@@ -4849,9 +4866,12 @@ async function openCoachGameSubmissionPreview(launchButton){
 
     
     function updateForfeitPreview(){
-      const homeLost=homeForfeit.value==='Yes';
-      const awayLost=awayForfeit.value==='Yes';
+      // FORFEIT WINNINGS - WINNING COACH ONLY
+      const homeLost=homeForfeit.value==='Yes',awayLost=awayForfeit.value==='Yes';
       const isForfeit=homeLost||awayLost;
+      const winningCoach=isForfeit&&!(homeLost&&awayLost)&&(submittingIsHome?!homeLost:!awayLost);
+      winningsWrap.hidden=!winningCoach;
+      winningsRoll.disabled=!winningCoach;
     
       if(isForfeit){
         if(!normalGameValues) normalGameValues={home:homeScore.value,away:awayScore.value,homeStalled:homeStalled.value,awayStalled:awayStalled.value};
@@ -5042,9 +5062,14 @@ function collectGameSubmissionPayload(){
   // ---------------------------------------------------
   const homeLost=homeForfeit.value==='Yes';
   const awayLost=awayForfeit.value==='Yes';
+  const winningCoach=!(homeLost&&awayLost)&&(submittingIsHome?!homeLost:!awayLost);
   if(homeLost||awayLost){
     const forfeitMvpPlayerIds=Array.from(body.querySelectorAll('tr[data-player-id]')).filter(row=>row.querySelector('.coach-submit-mvp')?.value==='1').map(row=>row.dataset.playerId);
-    return {gameId:String(game.gameId||''),homeForfeit:homeForfeit.value,awayForfeit:awayForfeit.value,homeScore:homeLost?0:2,awayScore:awayLost?0:2,coachNotes:String(notes.value||'').trim(),forfeitMvpPlayerIds:forfeitMvpPlayerIds,players:[],inducements:[]};
+    // FORFEIT - SEND MVP NOMINATIONS AND WINNINGS ROLL
+    return {gameId:String(game.gameId||''),homeForfeit:homeForfeit.value,awayForfeit:awayForfeit.value,
+      homeScore:homeLost?0:2,awayScore:awayLost?0:2,coachNotes:String(notes.value||'').trim(),
+      forfeitMvpPlayerIds:forfeitMvpPlayerIds,forfeitWinningsRoll:winningCoach?Number(winningsRoll.value):0,
+      players:[],inducements:[]};
   }
 
   const home=scoreValue(homeScore);
@@ -5273,6 +5298,11 @@ function openFinalGameReview(payload){
       '<div class="coach-game-review-detail"><strong>Home forfeits?</strong><span>'+escapePortalHtml(payload.homeForfeit)+'</span></div>'+
       '<div class="coach-game-review-detail"><strong>Away forfeits?</strong><span>'+escapePortalHtml(payload.awayForfeit)+'</span></div>'+
       '<div class="coach-game-review-detail"><strong>Result</strong><span>Unplayed fixture — commissioner review required</span></div>';
+      // FORFEIT WINNINGS - DISPLAY IN FINAL REVIEW
+      if(payload.forfeitWinningsRoll){
+        reviewDetails.innerHTML+='<div class="coach-game-review-detail"><strong>Winnings D6</strong><span>'+
+          payload.forfeitWinningsRoll+' = '+(payload.forfeitWinningsRoll*10000).toLocaleString('en-GB')+' GP</span></div>';
+      }
     reviewInducements.innerHTML='<tr><td colspan="6">None — match not played.</td></tr>';
     const mvpChoices=(payload.forfeitMvpPlayerIds||[]).map(id=>{
       const row=Array.from(body.querySelectorAll('tr[data-player-id]')).find(x=>x.dataset.playerId===id);
@@ -5368,6 +5398,13 @@ reviewButton.onclick=function(){
     if(selected.length!==(winningCoach?2:0)){
       message.classList.add('is-error');
       message.textContent=winningCoach?'Select exactly two different players to receive the winner’s MVP awards.':'No MVPs can be awarded to a forfeiting team.';
+      return;
+    }
+    // FORFEIT WINNINGS - REQUIRE WINNER'S D6
+    if(winningCoach&&!/^[1-6]$/.test(winningsRoll.value)){
+      message.classList.add('is-error');
+      message.textContent='Select the winning team’s D6 winnings roll (1–6).';
+      winningsRoll.focus();
       return;
     }
     const coachNotes=String(notes.value||'').trim();
