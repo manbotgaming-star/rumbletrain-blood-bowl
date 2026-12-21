@@ -2227,7 +2227,9 @@ select.coach-game-submission-stat { width:42px; text-align-last:center; }
 .coach-manual-random-witness-name { width:100%; min-width:0; padding:7px; border:1px solid var(--line-dark); border-radius:4px; font:inherit; }
 .coach-manual-random-table { margin:12px 0; overflow:auto; font-size:11px; }
 .coach-manual-random-table summary { cursor:pointer; padding:6px 0; }
-.coach-manual-random-table th,.coach-manual-random-table td { padding:5px; white-space:normal; font-size:11px; }
+.coach-manual-random-table table { width:100%; border-collapse:collapse; }
+.coach-manual-random-table th,.coach-manual-random-table td { padding:5px; white-space:normal; font-size:11px; vertical-align:top; }
+.coach-manual-random-description { min-width:320px; text-align:left; line-height:1.35; }
 @media(max-width:600px){
   .coach-manual-random-rolls { grid-template-columns:1fr; }
 }
