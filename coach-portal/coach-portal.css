@@ -1386,13 +1386,13 @@ strong {
 }
 
 /* ============================================================
-   DESCRIBED SKILL BUTTONS - CHOOSE PRIMARY / SECONDARY
+   DESCRIBED SKILL ROWS - CHOOSE PRIMARY / SECONDARY
    ============================================================ */
-.coach-advancement-skill-grid.is-described { grid-template-columns:1fr; }
-.coach-advancement-skill.is-described { display:grid; gap:3px; width:100%; padding:9px 12px; }
-.coach-advancement-skill-name { display:block; color:var(--ink-dark); font-size:13px; font-weight:800; }
-.coach-advancement-skill-description { display:block; color:var(--ink-muted); font-size:11px; font-weight:400; line-height:1.4; }
-.coach-advancement-skill.is-described.selected .coach-advancement-skill-name { color:var(--accent); }
+.coach-advancement-skill-grid.is-described { grid-template-columns:1fr; gap:6px; }
+.coach-advancement-skill-row { display:grid; grid-template-columns:150px minmax(0,1fr); gap:12px; align-items:center; }
+.coach-advancement-skill-row .coach-advancement-skill { width:100%; min-height:38px; }
+.coach-advancement-skill-description { color:var(--ink-muted); font-size:11px; font-weight:400; line-height:1.4; text-align:left; }
+@media(max-width:650px){.coach-advancement-skill-row{grid-template-columns:1fr}.coach-advancement-skill-description{padding:0 4px 4px}}
 
 /* RANDOM POOL */
 
