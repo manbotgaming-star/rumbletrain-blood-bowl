@@ -5297,7 +5297,8 @@ function openFinalGameReview(payload){
     reviewDetails.innerHTML='<div class="coach-game-review-detail"><strong>Resolution</strong><span>'+escapePortalHtml(type)+'</span></div>'+
       '<div class="coach-game-review-detail"><strong>Home forfeits?</strong><span>'+escapePortalHtml(payload.homeForfeit)+'</span></div>'+
       '<div class="coach-game-review-detail"><strong>Away forfeits?</strong><span>'+escapePortalHtml(payload.awayForfeit)+'</span></div>'+
-      '<div class="coach-game-review-detail"><strong>Result</strong><span>Unplayed fixture — commissioner review required</span></div>';
+      // FORFEIT - AUTOMATICALLY COMPLETED ON SUBMISSION
+      '<div class="coach-game-review-detail"><strong>Result</strong><span>Authorised forfeit — automatic completion</span></div>';
       // FORFEIT WINNINGS - DISPLAY IN FINAL REVIEW
       if(payload.forfeitWinningsRoll){
         reviewDetails.innerHTML+='<div class="coach-game-review-detail"><strong>Winnings D6</strong><span>'+
@@ -5314,8 +5315,11 @@ function openFinalGameReview(payload){
   reviewNotes.textContent=payload.coachNotes||'None';
 
   reviewMessage.className='coach-game-review-warning';
+  // =====================================================
+  // FINAL REVIEW - FORFEIT COMPLETES IMMEDIATELY
+  // =====================================================
   reviewMessage.textContent=isForfeit
-    ?'Confirm which team forfeited. This will record a report only; no scores, SPP, winnings or league results will be posted until commissioner resolution.'
+    ?'Confirm the 2–0 result, two MVP awards and D6 winnings. Submitting will complete the fixture and post the results immediately.'
     :'Check the information carefully before submitting. Once submitted, this game will be sent to the commissioner for review.';
 
   modal.hidden=true;
@@ -5358,8 +5362,13 @@ function openFinalGameReview(payload){
         launchButton.onclick=null;
       }
       
-      setCoachPendingGameNotice(true,submitted.validationStatus==='Mismatch'||submitted.validationStatus==='Pending Commissioner Review');
-      setCoachGameDayPackState(submitted.validationStatus==='Pending Commissioner Review'?'review':'pending',game.gameId);
+      // =====================================================
+      // SUBMISSION RESULT - COMPLETED GAMES ARE NOT PENDING
+      // =====================================================
+      const completed=submitted.gameCompleted===true;
+      const needsReview=submitted.validationStatus==='Mismatch'||submitted.validationStatus==='Pending Commissioner Review';
+      setCoachPendingGameNotice(!completed,needsReview);
+      setCoachGameDayPackState(completed?'ready':needsReview?'review':'pending',game.gameId);
       showCoachGameSubmissionResult(submitted);
       
       // Refresh the full portal in the background.
@@ -6090,9 +6099,15 @@ function showCoachGameSubmissionResult(submitted,persistent=false){
     title='Forfeit Reported';
     message='Both coaches reported the same forfeit. Commissioner approval is required before the fixture is resolved.';
   }
+  // =====================================================
+  // MATCHED RESULT - NORMAL GAME OR AUTOMATIC FORFEIT
+  // =====================================================
   else if(status==='Matched'){
     title='Match Verified';
-    message='Both coach submissions match. The game has been completed automatically.';
+    message=submitted&&submitted.gameCompleted===true&&
+      ['Home Forfeit','Away Forfeit'].includes(submitted.resolutionType)
+      ?'Forfeit completed. The 2–0 result, two MVP awards and winnings have been recorded.'
+      :'Both coach submissions match. The game has been completed automatically.';
   }
   else if(status==='Mismatch'){
     title='Commissioner Review Required';
