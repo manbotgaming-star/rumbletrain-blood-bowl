@@ -3123,7 +3123,13 @@ function renderCoachAdvancementImprovements(container, category, player, option)
     )
       ? category.improvements
       : [];
-
+  
+  // ---------------------------------------------------
+  // SKILL DESCRIPTIONS
+  // Only shown for Choose Primary / Choose Secondary.
+  // ---------------------------------------------------
+  const showDescriptions=option.type==='Choose Primary'||option.type==='Choose Secondary';
+  const descriptions=category&&category.descriptions&&typeof category.descriptions==='object'?category.descriptions:{};
 
   if (!improvements.length) {
 
@@ -3136,56 +3142,36 @@ function renderCoachAdvancementImprovements(container, category, player, option)
     return;
   }
 
-
   const title =
     document.createElement(
       'div'
     );
 
-
-  title.className =
-    'coach-advancement-choice-title';
-
-
-  title.textContent =
-    'Choose Improvement';
-
-
-  container.appendChild(
-    title
-  );
-
-
-  const grid =
-    document.createElement(
-      'div'
-    );
-
-
-  grid.className =
-    'coach-advancement-skill-grid';
-
-
-  improvements.forEach(
-    function(improvement) {
+  title.className = 'coach-advancement-choice-title';
+  title.textContent = 'Choose Improvement';
+  container.appendChild(title);
+  const grid = document.createElement('div');
+  grid.className='coach-advancement-skill-grid'+(showDescriptions?' is-described':'');
+  improvements.forEach(function(improvement) {
 
       const button =
         document.createElement(
           'button'
         );
 
-
       button.type =
         'button';
 
+      button.className='coach-advancement-skill'+(showDescriptions?' is-described':'');
 
-      button.className =
-        'coach-advancement-skill';
-
-
-      button.textContent =
-        improvement;
-
+      if(showDescriptions){
+        button.innerHTML=`
+          <strong class="coach-advancement-skill-name">${escapePortalHtml(improvement)}</strong>
+          <span class="coach-advancement-skill-description">${escapePortalHtml(descriptions[improvement]||'')}</span>
+        `;
+      }else{
+        button.textContent=improvement;
+      }
 
       button.addEventListener(
         'click',
