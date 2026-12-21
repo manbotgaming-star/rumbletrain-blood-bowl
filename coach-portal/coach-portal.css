@@ -1389,10 +1389,17 @@ strong {
    DESCRIBED SKILL ROWS - CHOOSE PRIMARY / SECONDARY
    ============================================================ */
 .coach-advancement-skill-grid.is-described { grid-template-columns:1fr; gap:6px; }
-.coach-advancement-skill-row { display:grid; grid-template-columns:150px minmax(0,1fr); gap:12px; align-items:center; }
-.coach-advancement-skill-row .coach-advancement-skill { width:100%; min-height:38px; }
-.coach-advancement-skill-description { color:var(--ink-muted); font-size:11px; font-weight:400; line-height:1.4; text-align:left; }
-@media(max-width:650px){.coach-advancement-skill-row{grid-template-columns:1fr}.coach-advancement-skill-description{padding:0 4px 4px}}
+
+.coach-advancement-skill-row { display:flex; align-items:center; gap:14px; width:100%; }
+
+.coach-advancement-skill-row .coach-advancement-skill { flex:0 0 150px; width:150px; min-height:38px; }
+
+.coach-advancement-skill-description { flex:1; min-width:0; color:var(--ink-muted); font-size:11px; font-weight:400; line-height:1.4; text-align:left; }
+
+@media(max-width:650px){
+  .coach-advancement-skill-row { align-items:flex-start; }
+  .coach-advancement-skill-row .coach-advancement-skill { flex:0 0 115px; width:115px; }
+}
 
 /* RANDOM POOL */
 
