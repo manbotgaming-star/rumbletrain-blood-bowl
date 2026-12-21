@@ -3596,6 +3596,7 @@ function renderCoachRandomPrimaryConfirmation(container, player, option, categor
             <th>First D6</th>
             <th>Second D6</th>
             <th>Skill</th>
+            <th>Description</th>
             <th>Availability</th>
           </tr>
         </thead>
@@ -3605,6 +3606,7 @@ function renderCoachRandomPrimaryConfirmation(container, player, option, categor
               <td>${escapePortalHtml(row.firstD6)}</td>
               <td>${escapePortalHtml(row.secondD6)}</td>
               <td>${escapePortalHtml(row.tableSkill||row.skill)}</td>
+              <td class="coach-manual-random-description">${escapePortalHtml(row.description||'')}</td>
               <td>${escapePortalHtml(row.allowed?'Available':row.reason)}</td>
             </tr>
           `).join('')}
