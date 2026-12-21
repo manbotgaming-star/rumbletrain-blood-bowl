@@ -3162,16 +3162,8 @@ function renderCoachAdvancementImprovements(container, category, player, option)
       button.type =
         'button';
 
-      button.className='coach-advancement-skill'+(showDescriptions?' is-described':'');
-
-      if(showDescriptions){
-        button.innerHTML=`
-          <strong class="coach-advancement-skill-name">${escapePortalHtml(improvement)}</strong>
-          <span class="coach-advancement-skill-description">${escapePortalHtml(descriptions[improvement]||'')}</span>
-        `;
-      }else{
-        button.textContent=improvement;
-      }
+      button.className='coach-advancement-skill';
+      button.textContent=improvement;
 
       button.addEventListener(
         'click',
@@ -3190,21 +3182,29 @@ function renderCoachAdvancementImprovements(container, category, player, option)
               }
             );
 
-
           button.classList.add(
             'selected'
           );
-
 
           renderCoachAdvancementConfirmation(container, player, option, category, improvement);
 
         }
       );
 
-
-      grid.appendChild(
-        button
-      );
+      if(showDescriptions){
+        const row=document.createElement('div');
+        row.className='coach-advancement-skill-row';
+      
+        const description=document.createElement('div');
+        description.className='coach-advancement-skill-description';
+        description.textContent=descriptions[improvement]||'';
+      
+        row.appendChild(button);
+        row.appendChild(description);
+        grid.appendChild(row);
+      }else{
+        grid.appendChild(button);
+      }
 
     }
   );
