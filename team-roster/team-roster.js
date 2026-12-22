@@ -162,7 +162,24 @@ function renderPlayers(players){
     return '<tr><td colspan="12" style="text-align:center;padding:22px;">No players found.</td></tr>';
   }
 
-  return players.map(function(player){
+    // =========================================================
+    // SORT PLAYERS: ACTIVE -> MNG -> RETIRED -> DEAD
+    // =========================================================
+    const sortedPlayers=[...players].sort(function(a,b){
+      function priority(player){
+        const status=String(player.status||'Active').trim().toLowerCase();
+        const mng=String(player.mng||'').trim().toLowerCase()==='yes';
+        if(status==='dead') return 3;
+        if(status==='retired') return 2;
+        if(mng||status==='mng'||status==='miss next game') return 1;
+        return 0;
+      }
+      const difference=priority(a)-priority(b);
+      if(difference!==0) return difference;
+      return (Number(a.number)||0)-(Number(b.number)||0);
+    });
+  
+    return sortedPlayers.map(function(player){
     const baseStatus=String(player.status||'Active').trim();
     const mng=String(player.mng||'').trim().toLowerCase()==='yes';
     const niggling=Number(player.niggling)||0;
