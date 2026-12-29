@@ -2303,7 +2303,8 @@ if(typeSelect.value==='journeyman'){
 
     setText('coach-management-players',currentPlayers);
     renderCoachRoster(result.players);
-
+    refreshCoachSkillReference();
+    
     const advancementPlayers=result.advancements&&Array.isArray(result.advancements.players)
       ?result.advancements.players
       :[];
@@ -3468,6 +3469,7 @@ function renderCoachAdvancementConfirmation(container, player, option, category,
           
           renderCoachAdvancements(refreshedAdvancements);
           renderCoachRoster(refreshedPlayers);
+          refreshCoachSkillReference();
           
           showCoachAdvancementSuccess(successMessage);
   
@@ -3880,6 +3882,7 @@ function renderCoachRandomPrimaryConfirmation(container, player, option, categor
       renderCoachRoster(
         Array.isArray(result.players)?result.players:[]
       );
+      refreshCoachSkillReference();
 
       showCoachAdvancementSuccess(
         '#'+player.number+' '+player.playerName+
