@@ -136,6 +136,20 @@ function renderTeamRoster(data){
         </table>
       </div>
     </section>
+
+    <!-- =========================================================
+         SKILLS & TRAITS REFERENCE
+         ========================================================= -->
+    <section class="roster-section spectator-skills-section">
+      <h2>Skills & Traits Reference</h2>
+      <p class="spectator-skills-intro">Skills and traits belonging to players on the current team roster. Each skill appears once. Descriptions include applicable rulebook references and errata.</p>
+      <div class="roster-table-wrap">
+        <table class="spectator-skills-table">
+          <thead><tr><th>SKILL / TRAIT</th><th>QUICK EXPLANATION</th></tr></thead>
+          <tbody>${renderSpectatorSkillReference(data.skillReference)}</tbody>
+        </table>
+      </div>
+    </section>
   `;
 
   // =========================================================
@@ -152,6 +166,35 @@ function renderTeamRoster(data){
   setTimeout(sendRosterHeight,300);
 }
 
+// =========================================================
+// SPECTATOR SKILLS & TRAITS REFERENCE
+// =========================================================
+function renderSpectatorSkillReference(skills){
+  if(!Array.isArray(skills)||!skills.length){
+    return '<tr><td colspan="2">No skills or traits found.</td></tr>';
+  }
+
+  return skills.map(function(item){
+    const reference=String(item.rulebookPage||'').trim();
+    const page=reference?(/^\d+$/.test(reference)?'RB p. '+reference:reference):'';
+    const errata=String(item.errataReference||'').trim();
+
+    return `
+      <tr>
+        <td>
+          <div class="spectator-skills-name-row">
+            <strong>${escapeHtml(item.skill||'')}</strong>
+            ${page?`<small class="spectator-skills-page">${escapeHtml(page)}</small>`:''}
+          </div>
+        </td>
+        <td>
+          ${escapeHtml(item.description||'')}
+          ${errata?`<small class="spectator-skills-errata ${item.isErrata===true?'is-errata':''}">${escapeHtml(errata)}</small>`:''}
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
 
 // =========================================================
 // RENDER PLAYERS
