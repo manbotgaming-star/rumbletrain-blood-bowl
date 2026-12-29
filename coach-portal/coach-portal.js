@@ -1169,28 +1169,21 @@ function renderCoachPortal(data) {
       'coach-team-logo'
     );
 
-
   if (logo) {
-
     if (team.logoUrl) {
-
       logo.src = team.logoUrl;
-
       logo.hidden = false;
-
     }
     else {
-
       logo.removeAttribute('src');
-
       logo.hidden = true;
     }
   }
 
-
   renderCoachGames(games,team,coach);
   renderCoachAdvancements(advancementPlayers);
   renderCoachRoster(players,data.journeymen||[]);
+  renderCoachSkillReference(data.skillReference);
 }
 
 // =====================================================
@@ -2368,6 +2361,7 @@ if(typeSelect.value==='journeyman'){
 
       setText('coach-management-players',currentPlayers);
       renderCoachRoster(result.players);
+      refreshCoachSkillReference();
 
       const advancementPlayers=result.advancements&&Array.isArray(result.advancements.players)
         ?result.advancements.players
@@ -5633,6 +5627,71 @@ function displayTeamForGame(teamId,team,coach){
 }
 
 // =====================================================
+// TEAM SKILLS & TRAITS REFERENCE
+// =====================================================
+function renderCoachSkillReference(skills){
+  const body=document.getElementById('coach-skills-body');
+  if(!body) return;
+
+  body.replaceChildren();
+
+  if(!Array.isArray(skills)||!skills.length){
+    const row=document.createElement('tr');
+    const cell=document.createElement('td');
+    cell.colSpan=2;
+    cell.textContent='No skills or traits found.';
+    row.appendChild(cell);
+    body.appendChild(row);
+    return;
+  }
+
+  skills.forEach(item=>{
+    const row=document.createElement('tr');
+    const nameCell=document.createElement('td');
+    const descriptionCell=document.createElement('td');
+
+    const name=document.createElement('strong');
+    name.textContent=item.skill||'';
+    nameCell.appendChild(name);
+
+    if(item.rulebookPage){
+      const page=document.createElement('small');
+      const reference=String(item.rulebookPage).trim();
+      page.textContent=/^\d+$/.test(reference)?'RB p. '+reference:reference;
+      nameCell.appendChild(page);
+    }
+
+    descriptionCell.textContent=item.description||'';
+
+    if(item.errataReference){
+      const errata=document.createElement('small');
+      errata.className=item.isErrata===true?'coach-skills-errata':'';
+      errata.textContent=String(item.errataReference);
+      descriptionCell.appendChild(errata);
+    }
+
+    row.append(nameCell,descriptionCell);
+    body.appendChild(row);
+  });
+}
+
+// =====================================================
+// REFRESH REFERENCE AFTER ROSTER CHANGES
+// =====================================================
+function refreshCoachSkillReference(){
+  const code=sessionStorage.getItem(SESSION_KEY)||'';
+  if(!code) return;
+
+  coachApiRequest(code).then(data=>{
+    if(data&&data.ok===true){
+      renderCoachSkillReference(data.skillReference);
+    }
+  }).catch(error=>{
+    console.warn('Skills reference refresh:',error);
+  });
+}
+
+// =====================================================
 // ROSTER
 // =====================================================
 function renderCoachRoster(players,journeymen=[]){
@@ -5876,6 +5935,7 @@ function renderCoachRoster(players,journeymen=[]){
 
           setText('coach-management-players',currentPlayers);
           renderCoachRoster(result.players);
+          refreshCoachSkillReference();
 
           const advancementPlayers=
             result.advancements&&Array.isArray(result.advancements.players)
