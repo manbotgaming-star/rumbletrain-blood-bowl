@@ -5653,16 +5653,25 @@ function renderCoachSkillReference(skills){
     const nameCell=document.createElement('td');
     const descriptionCell=document.createElement('td');
 
+    // =====================================================
+    // SKILL NAME + RULEBOOK PAGE ON SAME ROW
+    // =====================================================
+    const nameRow=document.createElement('div');
+    nameRow.className='coach-skills-name-row';
+    
     const name=document.createElement('strong');
     name.textContent=item.skill||'';
-    nameCell.appendChild(name);
-
+    nameRow.appendChild(name);
+    
     if(item.rulebookPage){
       const page=document.createElement('small');
+      page.className='coach-skills-page';
       const reference=String(item.rulebookPage).trim();
       page.textContent=/^\d+$/.test(reference)?'RB p. '+reference:reference;
-      nameCell.appendChild(page);
+      nameRow.appendChild(page);
     }
+    
+    nameCell.appendChild(nameRow);
 
     descriptionCell.textContent=item.description||'';
 
