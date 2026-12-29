@@ -1015,6 +1015,76 @@ function coachApiSubmitPlayerRetirementRequest(accessCode,playerId){
   },'Unable to retire the player.');
 }
 
+ // =====================================================
+ // LEAGUE STANDINGS - PUBLIC SEASON DATA
+ // =====================================================
+ function coachApiGetLeagueStandingsRequest(seasonId){
+   return coachApiPlayerRequest('',{seasonId:seasonId},'Unable to load league standings.');
+ }
+
+ // =====================================================
+ // RENDER LOGGED-IN TEAM STANDINGS
+ // =====================================================
+ function renderCoachLeagueStanding(teamId,seasonId){
+   const body=document.getElementById('coach-standing-body');
+   if(!body) return;
+   body.replaceChildren();
+
+   const message=document.createElement('tr');
+   const cell=document.createElement('td');
+   cell.colSpan=10;
+   cell.textContent='Loading standings...';
+   message.appendChild(cell);
+   body.appendChild(message);
+
+   const selectedId=String(teamId||'').trim().toUpperCase();
+   if(!selectedId||!seasonId){cell.textContent='Standings unavailable.';return;}
+
+   coachApiGetLeagueStandingsRequest(seasonId).then(function(data){
+     if(String(document.getElementById('coach-team-id')?.textContent||'').trim().toUpperCase()!==selectedId) return;
+     if(!data||data.ok!==true||!Array.isArray(data.standings)) throw new Error('Standings data unavailable.');
+
+     const standings=data.standings;
+     const index=standings.findIndex(function(item){
+       return String(item.teamId||item.id||'').trim().toUpperCase()===selectedId;
+     });
+
+     if(index<0) throw new Error('Team not found in league standings.');
+
+     const team=standings[index];
+     const pick=function(...keys){
+       for(const key of keys){if(team[key]!==undefined&&team[key]!==null&&team[key]!=='') return team[key];}
+       return '-';
+     };
+
+     const values=[
+       pick('rank','position','pos')==='-'?index+1:pick('rank','position','pos'),
+       pick('team','teamName','name'),
+       pick('played','p','gamesPlayed'),
+       pick('wins','won','w'),
+       pick('draws','drawn','d'),
+       pick('losses','lost','l'),
+       pick('tdFor','tdPlus','touchdownsFor','tf'),
+       pick('tdAgainst','tdMinus','touchdownsAgainst','ta'),
+       pick('tdDiff','tdDifference','diff','difference'),
+       pick('points','pts','leaguePoints')
+     ];
+
+     const row=document.createElement('tr');
+     values.forEach(function(value){
+       const td=document.createElement('td');
+       td.textContent=String(value);
+       row.appendChild(td);
+     });
+     body.replaceChildren(row);
+   }).catch(function(error){
+     if(String(document.getElementById('coach-team-id')?.textContent||'').trim().toUpperCase()!==selectedId) return;
+     console.warn('League standings:',error);
+     cell.textContent='Standings currently unavailable.';
+     body.replaceChildren(message);
+   });
+ }
+
 // =====================================================
 // RENDER PORTAL
 // =====================================================
@@ -1059,9 +1129,13 @@ function renderCoachPortal(data) {
   setText('coach-team-name',team.teamName || coach.teamName || 'Team');
   setText('coach-team-race',team.race || '');
   setText('coach-name',coach.name || team.coach || '');
+  // =====================================================
+  // TEAM HEADER - ID, SEASON AND LEAGUE STANDING
+  // =====================================================
   setText('coach-team-id',team.teamId || coach.teamId || '-');
   setText('coach-season',coach.seasonId || team.seasonId || '-');
   renderCoachGameDayPackLink(team,coach,games);
+  renderCoachLeagueStanding(team.teamId||coach.teamId,coach.seasonId||team.seasonId);
   setText('coach-dedicated-fans',displayValue(team.dedicatedFans));
   setText('coach-treasury',formatGold(team.treasury));
   setText('coach-rerolls',displayValue(team.rerolls));
