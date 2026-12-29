@@ -22,7 +22,7 @@ GitHub Coach Portal  index.html
 
   <link
     rel="stylesheet"
-    href="coach-portal.css?v=22"
+    href="coach-portal.css?v=23"
   >
 </head>
 
@@ -125,6 +125,19 @@ GitHub Coach Portal  index.html
             Coach:
             <strong id="coach-name"></strong>
           </div>
+
+         <!-- =====================================================
+              CURRENT TEAM LEAGUE STANDINGS
+         ===================================================== -->
+         <div id="coach-league-standing" class="coach-league-standing">
+           <div class="coach-standing-title">LEAGUE STANDINGS</div>
+           <div class="coach-standing-scroll">
+             <table class="coach-standing-table">
+               <thead><tr><th>POS</th><th>TEAM</th><th>P</th><th>W</th><th>D</th><th>L</th><th>TD+</th><th>TD-</th><th>DIFF</th><th>PTS</th></tr></thead>
+               <tbody id="coach-standing-body"><tr><td colspan="10">Loading standings...</td></tr></tbody>
+             </table>
+           </div>
+         </div>
 
         </div>
 
@@ -843,7 +856,7 @@ GitHub Coach Portal  index.html
   </div>
 </div>
   
-  <script src="coach-portal.js?v=24"></script>
+  <script src="coach-portal.js?v=25"></script>
 
 </body>
 </html>
