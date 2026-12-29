@@ -2285,7 +2285,9 @@ select.coach-game-submission-stat { width:42px; text-align-last:center; }
 .coach-skills-table td{padding:10px 12px;border-bottom:1px solid #d7dfe2;vertical-align:top;color:#24383f;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .coach-skills-table tbody tr:nth-child(even){background:#f3f6f8}
 .coach-skills-table tbody tr:hover{background:#e9f0f3}
-.coach-skills-table td strong{display:block;color:#174757;font-size:13px}
+.coach-skills-name-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.coach-skills-table td strong{display:block;color:#174757;font-size:14px;line-height:1.2}
 .coach-skills-table td small{display:block;margin-top:4px;color:#687b83;font-size:10px}
+.coach-skills-page{margin-top:0!important;margin-left:auto;text-align:right;white-space:nowrap;line-height:1.2;flex:0 0 auto}
 .coach-skills-table td .coach-skills-errata{color:#a52b2b;font-weight:700}
-@media(max-width:650px){.coach-skills-table th:first-child{width:35%}.coach-skills-table td{padding:8px;font-size:11px}.coach-skills-table td strong{font-size:11px}}
+@media(max-width:650px){.coach-skills-table th:first-child{width:35%}.coach-skills-table td{padding:8px;font-size:11px}.coach-skills-table td strong{font-size:12px}.coach-skills-name-row{gap:6px}}
