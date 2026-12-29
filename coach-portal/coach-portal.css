@@ -2268,10 +2268,10 @@ select.coach-game-submission-stat { width:42px; text-align-last:center; }
 @media(max-width:720px){.coach-league-standing{margin-top:16px;text-align:left;}.coach-standing-title{text-align:center;}.coach-standing-table{font-size:10px;}}
 
 /* ============================================================
-   LEAGUE STANDINGS - DOUBLE FONT SIZE
+   LEAGUE STANDINGS - BALANCED FONT SIZE
    ============================================================ */
-.coach-standing-table{font-size:20px;}
-.coach-standing-table th{font-size:18px;padding:10px 6px;}
-.coach-standing-table td{font-size:20px;padding:12px 6px;}
-.coach-standing-table th:nth-child(2),.coach-standing-table td:nth-child(2){min-width:230px;}
-.coach-standing-table{min-width:850px;}
+.coach-standing-table{min-width:0;width:100%;font-size:14px;}
+.coach-standing-table th{font-size:12px;padding:8px 4px;}
+.coach-standing-table td{font-size:14px;padding:10px 4px;}
+.coach-standing-table th:nth-child(2),.coach-standing-table td:nth-child(2){min-width:180px;}
+
