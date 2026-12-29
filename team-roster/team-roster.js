@@ -245,7 +245,7 @@ function renderPlayers(players){
         <td>${escapeHtml(player.pa||'-')}</td>
         <td>${escapeHtml(player.av||'')}</td>
         <td>${escapeHtml(skills||'')}</td>
-        <td>${escapeHtml(player.spp||0)}</td>
+        <td>${escapeHtml(player.careerSpp??0)}</td>
         <td>${formatMoney(player.value)}</td>
         <td class="${statusClass}">${escapeHtml(status)}</td>
       </tr>
