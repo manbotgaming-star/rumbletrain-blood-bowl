@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Rumble Bowl Coach Portal | Copy trial</title>
+  <script>
+    // ============================================================
+    // SET ONLY THIS URL | Dedicated deployment of the disposable copy
+    // ============================================================
+    const FIREBASE_TEST_WEBAPP_URL='https://script.google.com/macros/s/AKfycbx5Xg4MtIUQobEFLRaLPIPbeSGY8lNN4yF8jD8vAAY3g8HqTW5tGW-bUGTItYRXesSw/exec';
+  </script>
+  <style>
+ 
+/* ============================================================ GitHub coach-portal.css ============================================================ */
+ @import url('https://fonts.googleapis.com/css2?family=Graduate&display=swap'); 
+/* ============================================================ RUMBLE BOWL - COACH PORTAL ============================================================ */
+ :root { --page-bg: #e9eef0; --panel-bg: #ffffff; --panel-soft: #f4f6f7; --ink: #173d4d; --ink-dark: #102c37; --ink-muted: #65767d; --line: #aab7bc; --line-dark: #71848b; --accent: #b52828; --accent-dark: #7f1818; --success: #237543; --warning: #b37812; --danger: #a61f1f; --shadow: 0 8px 26px rgba(0, 0, 0, 0.12); --radius: 12px; --content-width: 1380px; }
+ 
+/* ============================================================ RESET ============================================================ */
+ * { box-sizing: border-box; }
+ html { min-height: 100%; }
+ body { margin: 0; min-height: 100vh; background: linear-gradient( 180deg, #dfe7ea 0%, var(--page-bg) 260px ); color: var(--ink); font-family: 'Graduate', Arial, sans-serif; font-size: 16px; line-height: 1.4; }
+ button, input { font: inherit; }
+ button { cursor: pointer; }
+ [hidden] { display: none !important; }
+ 
+/* ============================================================ MAIN WRAPPER ============================================================ */
+ .coach-portal { width: min( calc(100% - 32px), var(--content-width) ); margin: 0 auto; padding: 34px 0 60px; }
+ 
+/* ============================================================ LOGIN ============================================================ */
+ .coach-login { min-height: calc(100vh - 100px); display: flex; justify-content: center; align-items: flex-start; padding-top: 90px; }
+ .coach-login-card { width: min(100%, 520px); background: var(--panel-bg); border: 1px solid var(--line); border-top: 7px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); padding: 34px 38px 38px; }
+ .coach-login-card h1 { margin: 0 0 10px; color: var(--ink-dark); font-size: 36px; line-height: 1.05; text-transform: uppercase; letter-spacing: 0.5px; }
+ .coach-login-card p { margin: 0 0 28px; color: var(--ink-muted); }
+ #coach-login-form { display: grid; gap: 10px; }
+ #coach-login-form label { font-weight: 700; color: var(--ink-dark); }
+ #coach-login-form input { width: 100%; border: 2px solid var(--line); border-radius: 7px; background: #fff; padding: 12px 14px; color: var(--ink-dark); font-size: 17px; }
+ #coach-login-form input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(23, 61, 77, 0.13); }
+ #coach-login-form button { margin-top: 8px; border: 0; border-radius: 7px; background: linear-gradient( 180deg, #225b70, var(--ink) ); color: #fff; padding: 12px 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+ #coach-login-form button:hover { background: linear-gradient( 180deg, #2b718a, #174455 ); }
+ .coach-message { margin-top: 14px; min-height: 22px; font-size: 14px; }
+ .coach-message-error { color: var(--danger); font-weight: 700; }
+ 
+/* ============================================================ LOADING ============================================================ */
+ .coach-loading { max-width: 600px; margin: 120px auto; padding: 30px; text-align: center; background: var(--panel-bg); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); font-weight: 700; }
+ 
+/* ============================================================ DASHBOARD ============================================================ */
+ .coach-dashboard { display: grid; gap: 22px; }
+ 
+/* ============================================================ TEAM HEADER ============================================================ */
+ .coach-team-header { position: relative; min-height: 225px; display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; align-items: center; gap: 30px; padding: 24px 28px; overflow: hidden; background: linear-gradient( 105deg, #102f3c 0%, #194b5d 55%, #0c2631 100% ); border: 1px solid #0a2630; border-radius: var(--radius); box-shadow: var(--shadow); color: #fff; }
+ .coach-team-header::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient( 135deg, rgba(255,255,255,0.025) 0, rgba(255,255,255,0.025) 2px, transparent 2px, transparent 9px ); }
+ .coach-team-logo-wrap { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; min-height: 175px; }
+ .coach-team-logo { display: block; max-width: 210px; max-height: 190px; width: auto; height: auto; object-fit: contain; filter: drop-shadow( 0 5px 5px rgba(0,0,0,0.45) ); }
+ .coach-team-title { position: relative; z-index: 1; min-width: 0; }
+ .coach-team-title h1 { margin: 0 0 8px; color: #fff; font-size: clamp( 32px, 5vw, 56px ); line-height: 0.95; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 3px 0 rgba(0,0,0,0.34); }
+ #coach-team-race { margin-bottom: 8px; color: #d8e5e9; font-size: 20px; font-weight: 700; }
+ .coach-team-title > div:last-child { color: #fff; font-size: 17px; }
+ #coach-logout { position: relative; z-index: 1; align-self: start; border: 1px solid rgba(255,255,255,0.58); border-radius: 6px; background: rgba(255,255,255,0.10); color: #fff; padding: 9px 15px; font-weight: 700; }
+ #coach-logout:hover { background: rgba(255,255,255,0.20); }
+ .coach-team-side { position: relative; z-index: 1; justify-self: end; display: flex; flex-direction: column; align-items: flex-start; min-width: 150px; text-align: left; }
+ .coach-team-meta { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+ .coach-team-meta > div { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 10px; color: #fff; }
+ .coach-team-meta span { color: #d8e5e9; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+ .coach-team-meta strong { color: #fff; font-size: 17px; font-weight: 800; }
+ 
+/* ============================================================ PANELS ============================================================ */
+ .coach-panel { background: var(--panel-bg); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 4px 16px rgba(0,0,0,0.08); overflow: hidden; }
+ .coach-panel > h2 { margin: 0; padding: 13px 18px; background: linear-gradient( 180deg, #1c5367, var(--ink) ); color: #fff; font-size: 21px; text-transform: uppercase; letter-spacing: 0.5px; }
+ 
+/* ============================================================ TEAM SUMMARY ============================================================ */
+ .coach-summary-grid { display: grid; grid-template-columns: repeat( 6, minmax(120px, 1fr) ); gap: 1px; background: var(--line); border-top: 1px solid var(--line); }
+ .coach-summary-grid > div { min-height: 86px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: center; background: var(--panel-bg); }
+ .coach-summary-grid span { display: block; margin-bottom: 4px; color: var(--ink-muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+ .coach-summary-grid strong { color: var(--ink-dark); font-size: 19px; }
+ 
+/* ============================================================ TEAM MANAGEMENT ============================================================ */
+ .coach-management-grid { display: grid; grid-template-columns: repeat( auto-fit, minmax(145px, 1fr) ); gap: 1px; background: var(--line); border-top: 1px solid var(--line); }
+ .coach-management-grid > div { min-height: 86px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: center; background: var(--panel-bg); }
+ .coach-management-grid span { display: block; margin-bottom: 4px; color: var(--ink-muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+ .coach-management-grid strong { color: var(--ink-dark); font-size: 19px; }
+ .coach-management-action { width: 100%; margin-top: 6px; padding: 6px 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: #fff; border: 1px solid #d8e0e3; border-radius: 5px; color: var(--ink-dark); font-family: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+ .coach-management-action span { margin: 0; color: var(--ink-dark); font-size: 13px; font-weight: 600; }
+ .coach-management-action strong { color: var(--accent); font-size: 13px; font-weight: 800; }
+ .coach-management-action:hover:not(:disabled) { border-color: var(--accent); background: #fff7f7; }
+ .coach-management-action:disabled { opacity: 0.45; cursor: not-allowed; }
+ 
+/* ============================================================ DEFAULT JOURNEYMAN - TEAM MANAGEMENT ============================================================ */
+ .coach-journeyman-settings{display:grid;grid-template-columns:minmax(160px,1fr) minmax(180px,2fr) auto;align-items:center;gap:8px 12px;padding:12px 16px;border-top:1px solid var(--line);background:#f4f6f7}
+ .coach-journeyman-settings label{font-size:12px;font-weight:800;text-transform:uppercase;color:var(--ink-dark)}
+ .coach-journeyman-settings select{min-width:0;width:100%;padding:8px;border:1px solid var(--line-dark);border-radius:5px;font:inherit;color:var(--ink-dark);background:#fff}
+ .coach-journeyman-settings button{padding:8px 12px;border:0;border-radius:5px;background:var(--ink);color:#fff;font:inherit;font-size:12px;font-weight:800}
+ .coach-journeyman-settings button:disabled{opacity:.45;cursor:not-allowed}
+ .coach-journeyman-settings small{grid-column:1/-1;color:var(--ink-muted);font-size:11px}
+ @media(max-width:620px){.coach-journeyman-settings{grid-template-columns:1fr auto}
+.coach-journeyman-settings label{grid-column:1/-1}
+}
+ 
+/* ============================================================ PENDING GAME / TREASURY NOTICE ============================================================ */
+ .coach-management-pending-game{ display:block; margin-top:4px; color:var(--accent); font-size:11px; font-weight:800; line-height:1.2; }
+ 
+/* ============================================================ FIXTURES ============================================================ */
+ #coach-games { display: grid; grid-template-columns: repeat( auto-fit, minmax(280px, 1fr) ); gap: 14px; padding: 18px; }
+ .coach-game-card { position: relative; padding: 15px 16px; background: linear-gradient( 180deg, #ffffff, #f3f6f7 ); border: 1px solid var(--line); border-left: 5px solid var(--ink); border-radius: 8px; }
+ .coach-game-card:hover { border-color: var(--line-dark); box-shadow: 0 3px 10px rgba(0,0,0,0.09); }
+ .coach-game-round { margin-bottom: 5px; color: var(--accent); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; }
+ .coach-game-card strong { display: block; margin-bottom: 5px; color: var(--ink-dark); font-size: 17px; }
+ .coach-game-details { color: var(--ink-muted); font-size: 13px; }
+ 
+/* ============================================================ ROSTER TABLE ============================================================ */
+ .coach-table-wrap { width: 100%; overflow-x: auto; }
+ .coach-roster-table { width: 100%; min-width: 1080px; border-collapse: collapse; background: #fff; font-size: 14px; }
+ .coach-roster-table th { position: sticky; top: 0; padding: 10px 8px; background: #243f4a; color: #fff; border-right: 1px solid rgba(255,255,255,0.16); text-align: center; font-size: 12px; text-transform: uppercase; white-space: nowrap; }
+ .coach-roster-table td { padding: 9px 8px; border-bottom: 1px solid #d7dfe2; border-right: 1px solid #e5eaec; color: #24383f; text-align: center; vertical-align: middle; }
+ 
+/* ============================================================ ROSTER - STATUS / RETIRE PLAYER ============================================================ */
+ .coach-roster-status-content { width: 100%; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+ .coach-roster-status-text { flex: 1; text-align: center; }
+ .coach-roster-table .coach-roster-retire-button { appearance: none; -webkit-appearance: none; width: 28px; height: 28px; min-width: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: #fff; border: 1px solid var(--danger); border-radius: 6px; color: var(--danger); font-family: Arial, sans-serif; font-size: 21px; font-weight: 700; line-height: 1; cursor: pointer; }
+ .coach-roster-table .coach-roster-retire-button:hover:not(:disabled) { background: #fbeaea; border-color: var(--accent-dark); color: var(--accent-dark); }
+ .coach-roster-table .coach-roster-retire-button:disabled { opacity: 0.45; cursor: not-allowed; }
+ .coach-roster-table tbody tr:nth-child(even) { background: #f6f8f9; }
+ .coach-roster-table tbody tr:hover { background: #e9f0f3; }
+ .coach-roster-table th:nth-child(2), .coach-roster-table th:nth-child(3), .coach-roster-table th:nth-child(9), .coach-roster-table td:nth-child(2), .coach-roster-table td:nth-child(3), .coach-roster-table td:nth-child(9) { text-align: left; }
+ .coach-roster-table td:nth-child(2) { min-width: 175px; font-weight: 700; }
+ .coach-roster-table td:nth-child(3) { min-width: 150px; }
+ .coach-roster-table td:nth-child(9) { min-width: 220px; }
+ .coach-roster-table td:nth-child(11) { white-space: nowrap; }
+ .coach-player-dead { background: #f5dddd !important; }
+ .coach-player-dead td { color: #811d1d; }
+ 
+/* ============================================================ RETIRED PLAYER ============================================================ */
+ .coach-player-retired { background: #eeeeee !important; }
+ .coach-player-retired td { color: #777777; }
+ 
+/* ============================================================ SMALL UTILITY DETAILS ============================================================ */
+ strong { font-weight: 800; }
+ 
+/* ============================================================ PLAYER ADVANCEMENTS ============================================================ */
+ #coach-advancements { padding: 18px; display: grid; gap: 16px; }
+ .coach-advancement-empty { padding: 22px; display: flex; flex-direction: column; gap: 5px; background: #f5f7f8; border: 1px solid var(--line); border-left: 5px solid var(--ink); border-radius: 8px; }
+ .coach-advancement-empty strong { color: var(--ink-dark); font-size: 17px; }
+ .coach-advancement-empty span { color: var(--ink-muted); }
+ .coach-advancement-card { display: grid; grid-template-columns: minmax(240px, 1.2fr) minmax(400px, 2fr) minmax(220px, 1fr); gap: 18px; align-items: center; padding: 16px; background: linear-gradient( 180deg, #ffffff, #f5f7f8 ); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 8px; }
+ .coach-advancement-player { display: flex; align-items: center; gap: 12px; }
+ .coach-advancement-number { min-width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: var(--ink); color: #fff; border-radius: 6px; font-weight: 800; }
+ .coach-advancement-player strong { display: block; color: var(--ink-dark); font-size: 17px; }
+ .coach-advancement-player span { display: block; margin-top: 2px; color: var(--ink-muted); font-size: 13px; }
+ .coach-advancement-stats { display: grid; grid-template-columns: repeat( 5, minmax(70px, 1fr) ); gap: 8px; }
+ .coach-advancement-stats > div { padding: 8px; background: #fff; border: 1px solid #d8e0e3; border-radius: 5px; text-align: center; }
+ .coach-advancement-stats span { display: block; color: var(--ink-muted); font-size: 10px; text-transform: uppercase; }
+ .coach-advancement-stats strong { display: block; margin-top: 3px; color: var(--ink-dark); }
+ .coach-advancement-options { display: grid; gap: 5px; }
+ .coach-advancement-options-title { margin-bottom: 3px; color: var(--ink-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+ .coach-advancement-option { display: flex; justify-content: space-between; gap: 12px; padding: 6px 8px; background: #fff; border: 1px solid #d8e0e3; border-radius: 5px; font-size: 13px; }
+ .coach-advancement-option strong { white-space: nowrap; color: var(--accent); }
+ .coach-advancement-option { width: 100%; font-family: inherit; color: var(--ink-dark); cursor: pointer; }
+ .coach-advancement-option:hover { border-color: var(--accent); background: #fff7f7; }
+ .coach-advancement-option.selected { border-color: var(--accent); background: #fbeaea; box-shadow: inset 4px 0 0 var(--accent); }
+ 
+/* ============================================================ ADVANCEMENT SELECTION ============================================================ */
+ .coach-advancement-selection { grid-column: 1 / -1; margin-top: 4px; padding: 14px; background: #eef3f5; border: 1px solid var(--line); border-radius: 7px; }
+ .coach-advancement-selection-title { margin-bottom: 10px; color: var(--ink-dark); font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+ .coach-advancement-selection-grid { display: grid; grid-template-columns: repeat( 4, minmax(120px, 1fr) ); gap: 8px; }
+ .coach-advancement-selection-grid > div { padding: 8px 10px; background: #fff; border: 1px solid #d8e0e3; border-radius: 5px; }
+ .coach-advancement-selection-grid span { display: block; color: var(--ink-muted); font-size: 10px; font-weight: 700; text-transform: uppercase; }
+ .coach-advancement-selection-grid strong { display: block; margin-top: 3px; color: var(--ink-dark); }
+ .coach-advancement-selection-note { margin-top: 10px; color: var(--ink-muted); font-size: 12px; font-style: italic; }
+ 
+/* ============================================================ ADVANCEMENT CHOICES ============================================================ */
+ .coach-advancement-choice-area { margin-top: 14px; padding-top: 14px; border-top: 1px solid #c9d3d7; }
+ .coach-advancement-choice-title { margin-bottom: 8px; color: var(--ink-muted); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+ 
+/* CATEGORY BUTTONS */
+ .coach-advancement-category-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+ .coach-advancement-category { border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink-dark); padding: 8px 16px; font-weight: 700; cursor: pointer; }
+ .coach-advancement-category:hover { border-color: var(--accent); background: #fff7f7; }
+ .coach-advancement-category.selected { border-color: var(--accent); background: #fbeaea; color: var(--accent); }
+ 
+/* SKILL BUTTONS */
+ .coach-advancement-skill-grid { display: grid; grid-template-columns: repeat( auto-fit, minmax(150px, 1fr) ); gap: 7px; }
+ .coach-advancement-skill { border: 1px solid #d8e0e3; border-radius: 5px; background: #fff; color: var(--ink-dark); padding: 8px 10px; text-align: left; font-weight: 600; cursor: pointer; }
+ .coach-advancement-skill:hover { border-color: var(--accent); background: #fff7f7; }
+ .coach-advancement-skill.selected { border-color: var(--accent); background: #fbeaea; color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
+ 
+/* ============================================================ DESCRIBED SKILL ROWS - CHOOSE PRIMARY / SECONDARY ============================================================ */
+ .coach-advancement-skill-grid.is-described { grid-template-columns:1fr; gap:6px; }
+ .coach-advancement-skill-row { display:flex; align-items:center; gap:14px; width:100%; }
+ .coach-advancement-skill-row .coach-advancement-skill { flex:0 0 150px; width:150px; min-height:38px; }
+ .coach-advancement-skill-description { flex:1; min-width:0; color:var(--ink-dark); font-size:11px; font-weight:400; line-height:1.4; text-align:left; }
+ @media(max-width:650px){ .coach-advancement-skill-row { align-items:flex-start; }
+ .coach-advancement-skill-row .coach-advancement-skill { flex:0 0 115px; width:115px; }
+ }
+ 
+/* RANDOM POOL */
+ .coach-random-skill-pool { margin-bottom: 8px; padding: 10px 12px; background: #fff; border: 1px solid #d8e0e3; border-radius: 5px; }
+ .coach-random-skill-pool strong { display: block; margin-bottom: 4px; color: var(--ink-dark); }
+ .coach-random-skill-pool span { color: var(--ink-muted); font-size: 13px; line-height: 1.5; }
+ 
+/* ============================================================ ADVANCEMENT CONFIRMATION ============================================================ */
+ .coach-advancement-confirmation { margin-top: 16px; padding: 14px; background: #fff; border: 2px solid var(--accent); border-radius: 7px; }
+ .coach-advancement-confirmation-title { margin-bottom: 10px; color: var(--accent); font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+ .coach-advancement-confirmation-grid { display: grid; grid-template-columns: repeat( 3, minmax(140px, 1fr) ); gap: 8px; margin-bottom: 12px; }
+ .coach-advancement-confirmation-grid > div { padding: 8px 10px; background: #f5f7f8; border: 1px solid #d8e0e3; border-radius: 5px; }
+ .coach-advancement-confirmation-grid span { display: block; color: var(--ink-muted); font-size: 10px; font-weight: 700; text-transform: uppercase; }
+ .coach-advancement-confirmation-grid strong { display: block; margin-top: 3px; color: var(--ink-dark); }
+ .coach-advancement-confirm-button { width: 100%; padding: 10px 14px; border: 0; border-radius: 6px; background: var(--ink); color: #fff; font-family: inherit; font-weight: 800; text-transform: uppercase; }
+ .coach-advancement-confirm-button:disabled { opacity: 0.45; cursor: not-allowed; }
+ .coach-advancement-confirmation-note { margin-top: 8px; color: var(--ink-muted); font-size: 12px; text-align: center; }
+ .coach-advancement-success { padding: 14px 18px; background: #eef7f1; border: 1px solid var(--success); border-left: 5px solid var(--success); border-radius: 7px; }
+ .coach-advancement-success strong { display: block; margin-bottom: 4px; color: var(--success); font-size: 16px; }
+ .coach-advancement-success span { display: block; color: var(--ink-dark); font-size: 14px; }
+ @media (max-width: 720px) { .coach-advancement-selection-grid { grid-template-columns: repeat( 2, 1fr ); }
+ }
+ 
+/* ============================================================ TABLET ============================================================ */
+ @media (max-width: 1050px) { .coach-team-header { grid-template-columns: 170px minmax(0, 1fr) auto; }
+ .coach-team-logo { max-width: 165px; max-height: 160px; }
+ .coach-summary-grid { grid-template-columns: repeat( 3, 1fr ); }
+ .coach-advancement-card { grid-template-columns: 1fr; }
+ .coach-advancement-stats { grid-template-columns: repeat( auto-fit, minmax(100px, 1fr) ); }
+ }
+ 
+/* ============================================================ MOBILE ============================================================ */
+ @media (max-width: 720px) { .coach-portal { width: calc(100% - 18px); padding-top: 12px; }
+ .coach-login { padding-top: 30px; }
+ .coach-login-card { padding: 26px 20px 30px; }
+ .coach-login-card h1 { font-size: 29px; }
+ .coach-team-header { grid-template-columns: 1fr; text-align: center; gap: 12px; padding: 20px 18px; }
+ .coach-team-logo-wrap { min-height: auto; }
+ .coach-team-logo { max-width: 170px; max-height: 165px; }
+ .coach-team-title h1 { font-size: 34px; }
+ #coach-team-race { font-size: 17px; }
+ #coach-logout { justify-self: center; align-self: auto; }
+ .coach-summary-grid { grid-template-columns: repeat( 2, 1fr ); }
+ #coach-games { grid-template-columns: 1fr; padding: 12px; }
+ .coach-advancement-confirmation-grid { grid-template-columns: 1fr; }
+ }
+ 
+/* ============================================================ VERY SMALL MOBILE ============================================================ */
+ @media (max-width: 420px) { .coach-summary-grid { grid-template-columns: 1fr; }
+ .coach-team-title h1 { font-size: 29px; }
+ }
+ 
+/* ============================================================ TEAM MANAGEMENT SUCCESS ============================================================ */
+ .coach-management-success { margin: 14px 16px 0; padding: 12px 16px; background: #eef7f1; border: 1px solid var(--success); border-left: 5px solid var(--success); border-radius: 7px; }
+ .coach-management-success strong { display: block; margin-bottom: 3px; color: var(--success); font-size: 15px; }
+ .coach-management-success span { display: block; color: var(--ink-dark); font-size: 13px; }
+ 
+/* ============================================================ PURCHASE CONFIRMATION MODAL ============================================================ */
+ .coach-purchase-modal[hidden] { display: none; }
+ .coach-purchase-modal { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(9, 31, 40, 0.68); }
+ .coach-purchase-modal-card { width: min(420px, 100%); padding: 24px; background: #fff; border: 1px solid var(--line-dark); border-top: 6px solid var(--ink); border-radius: 9px; box-shadow: 0 14px 40px rgba(0,0,0,0.28); }
+ .coach-purchase-modal-card h2 { margin: 0 0 12px; color: var(--ink-dark); font-size: 24px; }
+ .coach-purchase-modal-card p { margin: 0 0 8px; color: var(--ink-muted); font-size: 15px; }
+ #coach-purchase-modal-cost { display: block; margin-bottom: 20px; color: var(--accent); font-size: 24px; }
+ .coach-purchase-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+ .coach-purchase-modal-actions button { padding: 11px 14px; border-radius: 5px; font-family: inherit; font-size: 14px; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+ #coach-purchase-cancel { background: #fff; color: var(--ink-dark); border: 1px solid var(--line-dark); }
+ #coach-purchase-confirm { background: var(--ink); color: #fff; border: 1px solid var(--ink); }
+ #coach-purchase-cancel:hover { background: #f3f6f7; }
+ #coach-purchase-confirm:hover { background: #1c5367; }
+ 
+/* ============================================================ RETIRE PLAYER CONFIRMATION ============================================================ */
+ .coach-retire-confirmation .coach-purchase-modal-card { border-top-color: var(--danger); }
+ .coach-retire-confirmation .coach-purchase-modal-card h2 { color: var(--danger); }
+ .coach-retire-confirmation #coach-purchase-confirm { background: var(--danger); border-color: var(--danger); }
+ .coach-retire-confirmation #coach-purchase-confirm:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+ 
+/* ============================================================ TEAM MANAGEMENT - TOP ALIGN ITEMS ============================================================ */
+ .coach-management-grid { align-items: stretch; }
+ .coach-management-grid > div { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; }
+ 
+/* ============================================================ TEAM HEADER ACTIONS ============================================================ */
+ .coach-team-actions { position: relative; z-index: 1; display: grid; gap: 8px; }
+ 
+/* ============================================================ TEAM HEADER LINKS ============================================================ */
+ #coach-game-day-pack,#coach-guide,#coach-rules,#coach-back-blood-bowl { display:block; border:1px solid rgba(255,255,255,.58); border-radius:6px; background:rgba(255,255,255,.10); color:#fff; padding:9px 15px; font-weight:700; text-align:center; text-decoration:none; text-transform:uppercase; }
+ #coach-game-day-pack:hover,#coach-guide:hover,#coach-rules:hover,#coach-back-blood-bowl:hover { background:rgba(255,255,255,.20); }
+ 
+/* ============================================================ GAME DAY PACK - STATUS CHECK ============================================================ */
+ #coach-game-day-pack.is-checking,#coach-game-day-pack.is-unavailable { position:relative; background:rgba(180,190,194,.18); border-color:rgba(255,255,255,.28); color:rgba(255,255,255,.35); cursor:wait; }
+ #coach-game-day-pack.is-checking:hover,#coach-game-day-pack.is-unavailable:hover { background:rgba(180,190,194,.18); }
+ #coach-game-day-pack.is-checking::after,#coach-game-day-pack.is-unavailable::after { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#fff; font-size:9px; font-weight:800; letter-spacing:.3px; pointer-events:none; }
+ #coach-game-day-pack.is-checking { background:rgba(255,209,102,.12); border-color:rgba(255,209,102,.65); }
+ #coach-game-day-pack.is-checking::after { content:'CHECKING GAME STATUS...'; color:#ffd166; font-size:10px; text-shadow:0 1px 2px rgba(0,0,0,.9); }
+ #coach-game-day-pack.is-unavailable::after { content:'GAME DAY PACK\A NOT AVAILABLE'; color:#fff; white-space:pre; line-height:1.15; font-size:9px; }
+ 
+/* ============================================================ GAME DAY PACK - PENDING OPPONENT SUBMISSION ============================================================ */
+ #coach-game-day-pack.is-pending { position:relative; background:rgba(180,190,194,.18); border-color:rgba(255,255,255,.28); color:rgba(255,255,255,.45); cursor:not-allowed; pointer-events:auto; }
+ #coach-game-day-pack.is-pending:hover { background:rgba(180,190,194,.18); }
+ #coach-game-day-pack.is-pending::after { content:attr(data-pending-text) "\A" attr(data-pending-game-id); position:absolute; left:-10%; top:50%; width:120%; padding:3px 0; transform:translateY(-50%) rotate(-6deg); background:rgba(255,245,245,.94); border-top:1px solid var(--danger); border-bottom:1px solid var(--danger); color:var(--danger); font-size:7px; font-weight:800; line-height:1.2; letter-spacing:.2px; text-align:center; white-space:pre; pointer-events:none; }
+ 
+/* ============================================================ BUY PLAYER MODAL ============================================================ */
+ .coach-player-modal-card { width: min(520px, calc(100vw - 32px)); }
+ .coach-player-modal-card label { display: block; margin: 12px 0 5px; font-weight: 800; text-transform: uppercase; }
+ .coach-player-modal-card select, .coach-player-modal-card input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--line-dark); border-radius: 5px; font-family: inherit; background: #fff; }
+ .coach-player-name-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+ #coach-player-random-name { padding: 10px 12px; border: 1px solid var(--ink); border-radius: 5px; background: #fff; color: var(--ink); font-family: inherit; font-weight: 800; cursor: pointer; }
+ .coach-player-cost { margin: 18px 0 10px; font-size: 18px; }
+ #coach-player-cost { color: var(--accent); }
+ .coach-player-message { min-height: 20px; margin-bottom: 10px; color: var(--accent); }
+ #coach-player-cancel { background: #fff; color: var(--ink-dark); border: 1px solid var(--line-dark); }
+ #coach-player-confirm { background: var(--ink); color: #fff; border: 1px solid var(--ink); }
+ 
+/* ============================================================ DISABLED BUY PLAYER BUTTON ============================================================ */
+ #coach-player-confirm:disabled { opacity: 0.45; cursor: not-allowed; }
+ 
+/* ============================================================ POST-GAME SUBMISSION ============================================================ */
+ .coach-game-submit-button { width:100%; margin-top:10px; padding:8px 10px; border:1px solid var(--ink); border-radius:5px; background:var(--ink); color:#fff; font-family:inherit; font-weight:800; text-transform:uppercase; cursor:pointer; }
+ .coach-game-submit-button:hover:not(:disabled) { background:#1c5367; }
+ .coach-game-submit-button:disabled { opacity:.55; cursor:wait; }
+ .coach-game-submission-card { width:min(1180px,calc(100vw - 32px)); max-height:92vh; overflow:auto; }
+ .coach-submit-header h2 { margin-bottom:4px; }
+ #coach-game-submission-summary { color:var(--ink-muted); font-size:12px; }
+ .coach-submit-section-title { margin:16px 0 6px; color:var(--ink); font-size:18px; font-weight:800; text-transform:uppercase; }
+ 
+/* PRE-GAME FANS */
+ .coach-submit-fan-scroll { overflow-x:auto; }
+ .coach-submit-fan-flow { min-width:1000px; display:grid; grid-template-columns:1fr 22px 1fr 22px 1fr 22px 1.25fr 22px 1fr 22px 1fr 22px 1fr; align-items:center; gap:4px; }
+ .coach-submit-fan-box { min-height:58px; padding:7px; border:1px solid var(--line-dark); border-radius:6px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:#f9fbfc; }
+ .coach-submit-fan-box span { font-size:10px; font-weight:800; }
+ .coach-submit-fan-box small { font-size:9px; color:var(--ink-muted); }
+ .coach-submit-fan-box strong { margin-top:3px; font-size:18px; }
+ .coach-submit-fan-box select { width:54px; margin-top:3px; padding:3px; text-align:center; text-align-last:center; }
+ .coach-submit-fan-total { border:2px solid var(--ink); background:#fff; }
+ .coach-submit-arrow { text-align:center; font-size:20px; font-weight:800; }
+ 
+/* HOME / AWAY SCORE */
+ .coach-submit-matchup { margin:8px 0 14px; display:grid; grid-template-columns:auto 92px minmax(165px,1fr) 40px 48px 26px 48px 40px minmax(165px,1fr) 92px auto; gap:8px; align-items:center; }
+ .coach-submit-side { font-size:18px; font-weight:800; }
+ .coach-submit-team { font-size:17px; font-weight:800; text-align:center; }
+ .coach-submit-vs { text-align:center; font-weight:800; }
+ .coach-submit-score { width:48px; height:38px; box-sizing:border-box; border:1px solid var(--ink); border-radius:5px; font-family:inherit; font-size:20px; font-weight:800; text-align:center; }
+ .coach-submit-stall { padding:4px 6px; border:1px solid var(--line-dark); border-radius:6px; text-align:center; }
+ .coach-submit-stall span { display:block; font-size:9px; font-weight:800; }
+ .coach-submit-stall select { width:72px; border:0; background:transparent; font-family:inherit; text-align:center; text-align-last:center; }
+ 
+/* ============================================================ SUBMIT GAME - FORFEIT DROPDOWNS ============================================================ */
+ .coach-submit-stall .coach-submit-forfeit-label { margin-top:7px; color:var(--accent); }
+ .coach-submit-stall select:disabled { opacity:.5; cursor:not-allowed; }
+ .coach-submit-score:disabled { background:#eef3f5; color:var(--ink); opacity:1; }
+ .coach-submit-team-icon { width:32px; height:32px; object-fit:contain; justify-self:center; align-self:center; }
+ .coach-submit-team-icon.is-empty { opacity:0; }
+ 
+/* ========================================================= INDUCEMENTS ========================================================= */
+ .coach-submit-inducement-summary { max-width:540px; margin:2px 0 10px; display:grid; gap:5px; }
+ .coach-submit-inducement-summary > div { display:grid; grid-template-columns:290px 130px; column-gap:18px; align-items:center; }
+ .coach-submit-inducement-summary span { font-weight:700; }
+ .coach-submit-inducement-summary strong { min-width:90px; }
+ .coach-submit-inducement-summary input { width:100%; box-sizing:border-box; padding:4px 6px; border:1px solid var(--line-dark); border-radius:4px; font-family:inherit; }
+ .coach-submit-inducement-table { width:100%; min-width:760px; border-collapse:collapse; margin:2px 0 0; }
+ .coach-submit-inducement-table th,.coach-submit-inducement-table td { padding:4px 7px; border:1px solid var(--line); vertical-align:middle; white-space:nowrap; }
+ .coach-submit-inducement-table th { background:var(--ink); color:#fff; font-size:11px; text-align:center; }
+ .coach-submit-inducement-table th:first-child,.coach-submit-inducement-table td:first-child { text-align:left; }
+ .coach-submit-inducement-table td:not(:first-child) { text-align:center; }
+ .coach-submit-inducement-qty { width:52px; padding:3px; font-family:inherit; text-align:center; text-align-last:center; }
+ 
+/* PLAYER GAME STATS */
+ .coach-game-submission-table { width:100%; min-width:1090px; border-collapse:collapse; margin:0; }
+ .coach-game-submission-table th,.coach-game-submission-table td { padding:5px 6px; border:1px solid var(--line); vertical-align:middle; }
+ .coach-game-submission-table th { background:var(--ink); color:#fff; font-size:10px; text-align:center; white-space:nowrap; }
+ .coach-game-submission-table td { text-align:center; }
+ .coach-game-submission-table th:nth-child(2),.coach-game-submission-table th:nth-child(3),.coach-game-submission-table th:nth-child(12),.coach-game-submission-table td:nth-child(2),.coach-game-submission-table td:nth-child(3),.coach-game-submission-table td:nth-child(12) { text-align:left; }
+ .coach-game-submission-player-cell { position:relative; text-align:left !important; }
+ .coach-game-submission-player-name { display:block; padding-right:32px; text-align:left; }
+ .coach-game-submission-jm { position:absolute; right:5px; top:50%; transform:translateY(-50%); min-width:22px; padding:1px 4px; border:1px solid var(--line-dark); border-radius:999px; background:#eef4f6; color:var(--ink); font-size:9px; font-weight:800; text-align:center; }
+ .coach-game-submission-stat { width:38px; box-sizing:border-box; padding:5px 2px; border:1px solid var(--line-dark); border-radius:4px; font-family:inherit; text-align:center; }
+ select.coach-game-submission-stat { width:42px; text-align-last:center; }
+ .coach-submit-injury-cell { min-width:180px; display:grid; grid-template-rows:auto auto; gap:4px; }
+ .coach-submit-injury-result,.coach-submit-lasting-injury { width:100%; box-sizing:border-box; padding:5px; border:1px solid var(--line-dark); border-radius:4px; font-family:inherit; }
+ .coach-submit-lasting-injury.is-hidden { visibility:hidden; pointer-events:none; }
+ 
+/* POST-GAME DEDICATED FANS */
+ .coach-submit-post-df { width:100%; border-collapse:collapse; }
+ .coach-submit-post-df th,.coach-submit-post-df td { padding:7px 8px; border:1px solid var(--line-dark); text-align:center; }
+ .coach-submit-post-df th { background:var(--ink); color:#fff; font-size:10px; }
+ .coach-submit-post-df td:first-child { text-align:left; font-weight:800; }
+ .coach-submit-post-df select { min-width:58px; padding:4px; text-align:center; text-align-last:center; }
+ 
+/* APOTHECARY */
+ .coach-submit-apothecary-row{display:flex;align-items:center;gap:10px;margin-top:14px}
+ .coach-submit-apothecary-row label{font-size:12px;font-weight:800}
+ #coach-game-submission-apothecary{min-width:90px;padding:7px 8px;border:1px solid var(--line-dark);border-radius:5px;font-family:inherit}
+ #coach-game-submission-apothecary-note{font-size:10px;color:var(--ink-muted)}
+ 
+/* NOTES / ACTIONS */
+ .coach-submit-notes-label { display:block; margin-top:14px; font-size:12px; font-weight:800; }
+ #coach-game-submission-notes { width:100%; box-sizing:border-box; margin-top:5px; padding:8px; border:1px solid var(--line-dark); border-radius:5px; resize:vertical; font-family:inherit; }
+ .coach-game-submission-message { min-height:20px; margin:10px 0; color:var(--ink-muted); font-size:12px; }
+ .coach-game-submission-message.is-error { color:var(--danger); font-weight:800; }
+ .coach-game-submission-message.is-success { color:var(--success); font-weight:800; }
+ .coach-game-submission-actions { display:flex; justify-content:flex-end; gap:10px; }
+ #coach-game-submission-close,#coach-game-submission-review { padding:10px 18px; border-radius:5px; font-family:inherit; font-weight:800; text-transform:uppercase; cursor:pointer; }
+ #coach-game-submission-close { border:1px solid var(--line-dark); background:#fff; color:var(--ink-dark); }
+ #coach-game-submission-review { border:1px solid var(--ink); background:var(--ink); color:#fff; }
+ 
+/* MOBILE */
+ @media (max-width:850px) { .coach-game-submission-card { width:calc(100vw - 20px); }
+ .coach-submit-matchup { min-width:980px; }
+ }
+ 
+/* ============================================================ FINAL GAME SUBMISSION REVIEW ============================================================ */
+ .coach-game-review-card { width:min(760px,calc(100vw - 32px)); max-height:90vh; overflow:auto; }
+ .coach-game-review-match { margin:10px 0 16px; padding:12px; border:2px solid var(--ink); border-radius:6px; background:#f8fafb; font-size:18px; font-weight:800; text-align:center; }
+ .coach-game-review-section { margin-top:16px; }
+ .coach-game-review-section h3 { margin:0 0 6px; color:var(--ink); font-size:15px; text-transform:uppercase; }
+ .coach-game-review-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border:1px solid var(--line-dark); border-radius:6px; overflow:hidden; }
+ .coach-game-review-detail { padding:8px 10px; border-bottom:1px solid var(--line); }
+ .coach-game-review-detail:nth-child(odd) { border-right:1px solid var(--line); }
+ .coach-game-review-detail strong { display:block; color:var(--ink-muted); font-size:9px; text-transform:uppercase; }
+ .coach-game-review-detail span { font-weight:800; }
+ .coach-game-review-table { width:100%; border-collapse:collapse; }
+ .coach-game-review-table th,.coach-game-review-table td { padding:7px 8px; border:1px solid var(--line); text-align:left; }
+ .coach-game-review-table th { background:var(--ink); color:#fff; font-size:10px; text-transform:uppercase; }
+ .coach-game-review-table th:first-child,.coach-game-review-table td:first-child { width:42px; text-align:center; }
+ .coach-game-review-notes { min-height:36px; padding:8px; border:1px solid var(--line-dark); border-radius:5px; white-space:pre-wrap; }
+ .coach-game-review-warning { margin:14px 0; padding:10px; border:1px solid #d7b269; border-radius:5px; background:#fff9e8; color:#694c12; font-size:12px; }
+ .coach-game-review-warning.is-error { border-color:var(--danger); background:#fbeaea; color:var(--danger); font-weight:800; }
+ .coach-game-review-actions { display:flex; justify-content:flex-end; gap:10px; }
+ #coach-game-review-back,#coach-game-review-submit { padding:10px 18px; border-radius:5px; font-family:inherit; font-weight:800; text-transform:uppercase; cursor:pointer; }
+ #coach-game-review-back { border:1px solid var(--line-dark); background:#fff; color:var(--ink-dark); }
+ #coach-game-review-submit { border:1px solid var(--ink); background:var(--ink); color:#fff; }
+ #coach-game-review-submit:disabled { opacity:.55; cursor:wait; }
+ @media (max-width:700px) { .coach-game-review-details { grid-template-columns:1fr; }
+ .coach-game-review-detail:nth-child(odd) { border-right:0; }
+ }
+ 
+/* ===================================================== GAME SUBMISSION - DYNAMIC HEIGHT Let the embedded Coach Portal grow instead of scrolling inside the submission card. ===================================================== */
+ #coach-game-submission-modal{position:absolute;top:0;left:0;width:100%;min-height:100%;height:auto;align-items:flex-start;padding:24px 12px;}
+ #coach-game-submission-modal .coach-game-submission-card{max-height:none;height:auto;overflow:visible;margin:0 auto;}
+ 
+/* ============================================================ MOBILE / TABLET - TEAM HEADER IMPROVEMENTS ============================================================ */
+ 
+/* TABLET */
+ @media (min-width:721px) and (max-width:1050px) { .coach-team-header { grid-template-columns:145px minmax(0,1fr); gap:18px; }
+ .coach-team-side { grid-column:1 / -1; width:100%; justify-self:stretch; align-items:stretch; }
+ .coach-team-actions { grid-template-columns:repeat(4,minmax(0,1fr)); }
+ .coach-team-meta { flex-direction:row; justify-content:flex-end; gap:18px; margin-top:12px; }
+ }
+ 
+/* MOBILE */
+ @media (max-width:720px) { .coach-team-header { gap:14px; padding:18px 14px; }
+ .coach-team-side { width:100%; justify-self:stretch; align-items:stretch; }
+ .coach-team-actions { width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+ .coach-team-actions > button,.coach-team-actions > a { width:100%; min-height:44px; display:flex; align-items:center; justify-content:center; padding:10px 8px; font-size:12px; text-align:center; }
+ .coach-team-meta { margin-top:12px; align-items:center; }
+ .coach-team-title h1 { overflow-wrap:anywhere; }
+ }
+ 
+/* SMALL PHONES */
+ @media (max-width:420px) { .coach-team-actions { grid-template-columns:1fr; }
+ .coach-team-logo { max-width:135px; max-height:135px; }
+ .coach-team-title h1 { font-size:28px; }
+ }
+ 
+/* GETTING EVEN - INJURY CONTROLS */
+ .coach-submit-hatred { display:grid; gap:6px; min-width:240px; padding:8px; border:1px solid var(--line-dark); border-radius:5px; background:#eef4f6; text-align:left; }
+ .coach-submit-hatred[hidden],.coach-submit-hatred [hidden] { display:none !important; }
+ .coach-submit-hatred-label { display:grid; gap:3px; font-size:11px; white-space:normal; }
+ .coach-submit-hatred select { width:100%; min-width:0; max-width:100%; box-sizing:border-box; padding:5px; border:1px solid var(--line-dark); border-radius:4px; font-family:inherit; }
+ .coach-submit-hatred-note { display:block; font-size:10px; line-height:1.4; white-space:normal; color:var(--ink-muted); }
+ 
+/* MANUAL RANDOM PRIMARY DICE */
+ .coach-manual-random-help { font-size:12px; line-height:1.5; }
+ .coach-manual-random-rolls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+ .coach-manual-random-card { min-width:0; padding:10px; border:1px solid var(--line-dark); border-radius:5px; }
+ .coach-manual-random-dice { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px; }
+ .coach-manual-random-dice label { display:grid; gap:4px; font-size:11px; }
+ .coach-manual-random-dice select { width:100%; min-width:0; padding:7px; font:inherit; }
+ .coach-manual-random-result { margin-top:8px; font-size:12px; line-height:1.4; }
+ .coach-manual-random-choices { display:flex; flex-wrap:wrap; gap:12px; margin:12px 0; }
+ .coach-manual-random-pick { display:flex; align-items:center; gap:6px; cursor:pointer; }
+ .coach-manual-random-review { margin:8px 0; font-size:12px; font-weight:700; }
+ .coach-manual-random-witness { display:grid; gap:5px; margin:10px 0; font-size:12px; }
+ .coach-manual-random-witness-name { width:100%; min-width:0; padding:7px; border:1px solid var(--line-dark); border-radius:4px; font:inherit; }
+ .coach-manual-random-table { margin:12px 0; overflow:auto; font-size:11px; }
+ .coach-manual-random-table summary { cursor:pointer; padding:6px 0; }
+ .coach-manual-random-table table { width:100%; border-collapse:collapse; }
+ .coach-manual-random-table th,.coach-manual-random-table td { padding:5px; white-space:normal; font-size:11px; vertical-align:top; }
+ .coach-manual-random-description { min-width:320px; text-align:left; line-height:1.35; }
+ @media(max-width:600px){ .coach-manual-random-rolls { grid-template-columns:1fr; }
+ }
+ 
+/* ============================================================ COACH PORTAL - CURRENT LEAGUE STANDING ============================================================ */
+ .coach-league-standing{width:100%;min-width:0;max-width:100%;margin-top:20px;}
+ .coach-standing-title{margin-bottom:5px;color:#d8e5e9;font-size:12px;font-weight:800;letter-spacing:.6px;}
+ .coach-standing-scroll{width:100%;max-width:100%;overflow-x:auto;border:2px solid #d6e4e9;border-radius:4px;}
+ .coach-standing-table{width:100%;min-width:570px;border-collapse:collapse;background:#f5f8f9;color:#173d4d;font-size:10px;}
+ .coach-standing-table th{padding:7px 5px;background:#214d60;color:#fff;font-size:9px;font-weight:800;text-align:center;white-space:nowrap;}
+ .coach-standing-table td{padding:9px 5px;border-top:1px solid #d5dfe3;font-weight:700;text-align:center;white-space:nowrap;}
+ .coach-standing-table th:nth-child(2),.coach-standing-table td:nth-child(2){min-width:150px;text-align:left;}
+ .coach-standing-table td:first-child{color:#b52828;font-weight:900;}
+ 
+/* ============================================================ TABLET AND MOBILE ============================================================ */
+ @media(max-width:1050px){.coach-league-standing{max-width:100%;}
+}
+ @media(max-width:720px){.coach-league-standing{margin-top:16px;text-align:left;}
+.coach-standing-title{text-align:center;}
+.coach-standing-table{font-size:10px;}
+}
+ 
+/* ============================================================ LEAGUE STANDINGS - BALANCED FONT SIZE ============================================================ */
+ .coach-standing-table{min-width:0;width:100%;font-size:14px;}
+ .coach-standing-table th{font-size:12px;padding:8px 4px;}
+ .coach-standing-table td{font-size:14px;padding:10px 4px;}
+ .coach-standing-table th:nth-child(2),.coach-standing-table td:nth-child(2){min-width:180px;}
+ 
+/* ============================================================ TEAM SKILLS & TRAITS REFERENCE ============================================================ */
+ .coach-skills-intro{margin:0;padding:12px 18px;background:#f4f7f8;color:#526872;font-size:12px;line-height:1.5;border-bottom:1px solid #d8e1e5}
+ .coach-skills-table{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;font-family:'Graduate',Arial,sans-serif}
+ .coach-skills-table th{padding:10px 12px;background:#243f4a;color:#fff;font-size:12px;text-align:left}
+ .coach-skills-table th:first-child{width:26%}
+ .coach-skills-table td{padding:10px 12px;border-bottom:1px solid #d7dfe2;vertical-align:top;color:#24383f;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+ .coach-skills-table tbody tr:nth-child(even){background:#f3f6f8}
+ .coach-skills-table tbody tr:hover{background:#e9f0f3}
+ .coach-skills-name-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+ .coach-skills-table td strong{display:block;color:#174757;font-size:14px;line-height:1.2}
+ .coach-skills-table td small{display:block;margin-top:4px;color:#687b83;font-size:10px}
+ .coach-skills-page{margin-top:0!important;margin-left:auto;text-align:right;white-space:nowrap;line-height:1.2;flex:0 0 auto}
+ .coach-skills-table td .coach-skills-errata{color:#a52b2b;font-weight:700}
+ @media(max-width:650px){.coach-skills-table th:first-child{width:35%}
+.coach-skills-table td{padding:8px;font-size:11px}
+.coach-skills-table td strong{font-size:12px}
+.coach-skills-name-row{gap:6px}
+}
+
+/* ============================================================
+   COPY TRIAL ONLY | Account controls, warnings and review dialog
+   ============================================================ */
+#dashboard,.coach-panel,.coach-team-title,.coach-team-side,.coach-dashboard>*{min-width:0}
+#tools,#decision{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#tools{border-left:4px solid var(--accent);padding:8px 14px;background:white;margin-bottom:16px;border-radius:6px;font-size:13px}
+.coach-portal:has(#dashboard:not([hidden])) #tools #logout{display:none}
+#tools strong,.tag,.error{color:var(--accent)}
+#tools span{margin-right:auto}
+#tools button,#decision button{padding:9px 13px;font:inherit;text-transform:uppercase;font-weight:700;color:var(--ink);background:white;border:1px solid var(--line);border-radius:6px}
+#tools button:disabled,#decision button:disabled{opacity:.5;cursor:wait}
+#login-status,#message{font-size:14px;margin:12px 0}
+#message{padding:14px;background:white;border-radius:6px}
+.limit{font-size:10px;margin-top:5px;color:var(--ink-muted)}
+.coach-team-actions [aria-disabled=true],.coach-advancement-option{cursor:default}
+.coach-team-actions [aria-disabled=true]{opacity:.65}
+.coach-advancement-option:hover{background:white;border-color:#d8e0e3}
+#review{margin:auto;padding:22px;max-width:94vw;width:445px;color:var(--ink);font-size:14px}
+#review::backdrop{background:rgba(9,31,40,.68)}
+#review h2{margin:7px 0}
+#review #result{font-weight:700;color:var(--ink)}
+#scope{font-size:13px}
+#figures{margin:12px 0}
+#figures div{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+#decision{justify-content:flex-end;margin-top:16px}
+#decision #simulate{background:var(--ink);color:white}
+#decision #buy{width:100%;color:white;background:var(--accent)}
+@media(max-width:720px){.coach-advancement-card{min-width:0}.coach-advancement-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.coach-management-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.coach-management-action span{overflow-wrap:anywhere}.coach-management-grid>div{min-width:0;padding:12px 9px}#coach-games{grid-template-columns:1fr}}
+/* Keep the standing on one line below the full team heading. */
+@media(max-width:570px){
+ .coach-standing-table :is(th,td){font-size:11px;padding:7px 2px}
+ .coach-standing-table :is(th,td):nth-child(2){min-width:0}
+ .coach-standing-table td:nth-child(2) span{display:none}
+ .coach-standing-table td:nth-child(2)::after{content:attr(data-code)}
+}
+  </style>
+</head>
+<body>
+<div class="coach-portal">
+  <!-- ============================================================
+       Production login card | Firebase session for the test copy
+       ============================================================ -->
+  <section id="login" class="coach-login">
+    <div class="coach-login-card">
+      <h1>Coach Portal</h1>
+      <p>Firebase purchase test · Copy only</p>
+      <form id="coach-login-form" method="post">
+        <label for="email">Email address</label>
+        <input type="email" id="email" autocomplete="username" required disabled>
+        <label for="password">Password</label>
+        <input type="password" id="password" autocomplete="current-password" required disabled>
+        <button id="enter" disabled>Enter Coach Portal</button>
+      </form>
+      <div id="login-status" role="status">Connecting to Firebase…</div>
+    </div>
+  </section>
+  <nav id="tools" hidden>
+    <strong>Test copy only</strong><span id="copy-id">Copy trial</span>
+    <label id="choose" hidden>Team <select id="team"></select></label>
+    <button id="refresh" type="button">Refresh</button><button id="logout" type="button">Log out</button>
+  </nav>
+  <p id="message" role="status" hidden></p>
+  <main id="dashboard" class="coach-dashboard" hidden></main>
+  <template id="layout">
+
+    <!-- TEAM HEADER -->
+    <section class="coach-team-header">
+    <div class="coach-team-logo-wrap"> <img id="coach-team-logo" class="coach-team-logo" alt="Team Logo" > </div>
+    <div class="coach-team-title"> <h1 id="coach-team-name"> Team </h1>
+    <div id="coach-team-race"></div>
+    <div> Coach: <strong id="coach-name"></strong> </div>
+    <!-- ===================================================== CURRENT TEAM LEAGUE STANDINGS ===================================================== -->
+    <div id="coach-league-standing" class="coach-league-standing">
+    <div class="coach-standing-title">LEAGUE STANDINGS</div>
+    <div class="coach-standing-scroll">
+    <table class="coach-standing-table">
+    <thead><tr><th>POS</th><th>TEAM</th><th>P</th><th>W</th><th>D</th><th>L</th><th>TD+</th><th>TD-</th><th>DIFF</th><th>PTS</th></tr></thead>
+    <tbody id="coach-standing-body"><tr><td colspan="10">Loading standings...</td></tr></tbody> </table> </div> </div> </div>
+    <div class="coach-team-side">
+    <!-- ===================================================== TEAM HEADER ACTIONS ====================================================== -->
+    <div class="coach-team-actions">
+    <!-- LOGOUT -->
+    <button id="coach-logout" type="button">Log Out</button>
+    <!-- GAME DAY PACK -->
+    <a id="coach-game-day-pack" aria-disabled="true" title="Disabled during copy trial">Game Day Pack</a>
+    <!-- COACH GUIDE -->
+    <a id="coach-guide" aria-disabled="true" title="Disabled during copy trial">Coach Guide</a>
+    <!-- BLOOD BOWL RULES -->
+    <a id="coach-rules" href="https://bloodbowlbase.ru/bb2025/core_rules/" target="_blank" rel="noopener noreferrer">Blood Bowl Rules</a>
+    <!-- BACK TO BLOOD BOWL -->
+    <a id="coach-back-blood-bowl" href="https://rumbletrain.com/blood-bowl/" target="_top">Blood Bowl Home</a> </div>
+    <div class="coach-team-meta">
+    <div> <span>Team ID</span> <strong id="coach-team-id">-</strong> </div>
+    <div> <span>Season</span> <strong id="coach-season">-</strong> </div> </div> </div>
+    </section>
+    <!-- ===================================================== PLAYER ADVANCEMENTS ====================================================== -->
+    <section id="coach-advancements-panel" class="coach-panel" > <h2>Player Advancements</h2>
+    <div id="coach-advancements"> Loading advancement information... </div>
+    </section>
+    <section class="coach-panel"> <h2>Team Management</h2>
+    <div class="coach-management-grid" id="costs">
+    <div> <span>Treasury</span> <strong id="coach-management-treasury">-</strong> <small id="coach-management-pending-game" class="coach-management-pending-game" hidden> Game winnings pending opponent submission. </small> </div>
+    <div> <span>Players</span> <strong id="coach-management-players">-</strong>
+    <button id="coach-management-buy-player" class="coach-management-action" type="button" disabled> <span>Buy Player</span> <strong>Select</strong> </button>
+    <button id="coach-management-raise-dead" class="coach-management-action" type="button" hidden disabled> <span>Raise the Dead</span> <strong>Available</strong> </button> </div>
+    <div> <span>Re-rolls</span> <strong id="coach-management-rerolls">-</strong>
+    <button id="coach-management-buy-reroll" class="coach-management-action" type="button" disabled > <span>Buy Re-roll</span> <strong>-</strong> </button> </div>
+    <div> <span>Apothecary</span> <strong id="coach-management-apothecary">-</strong>
+    <button id="coach-management-buy-apothecary" class="coach-management-action" type="button" disabled > <span>Buy Apothecary</span> <strong>-</strong> </button> </div>
+    <div> <span>Assistant Coaches</span> <strong id="coach-management-assistant-coaches">-</strong>
+    <button id="coach-management-buy-assistant-coach" class="coach-management-action" type="button" disabled > <span>Buy Assistant Coach</span> <strong>-</strong> </button> </div>
+    <div> <span>Cheerleaders</span> <strong id="coach-management-cheerleaders">-</strong>
+    <button id="coach-management-buy-cheerleader" class="coach-management-action" type="button" disabled > <span>Buy Cheerleader</span> <strong>-</strong> </button> </div>
+    <div> <span>Dedicated Fans</span> <strong id="coach-management-dedicated-fans">-</strong> </div> </div>
+    <!-- DEFAULT JOURNEYMAN - MULTIPLE ELIGIBLE LINEMEN ONLY -->
+    <div id="coach-journeyman-settings" class="coach-journeyman-settings" hidden> <label for="coach-journeyman-default">Default Journeyman</label> <select id="coach-journeyman-default"></select>
+    <button id="coach-journeyman-save" type="button">Save Default</button> <small id="coach-journeyman-message"></small> </div>
+    </section>
+    <!-- NEXT GAME -->
+    <section class="coach-panel"> <h2>Fixtures</h2>
+    <div id="coach-games"> No fixtures available. </div>
+    </section>
+    <!-- ROSTER -->
+    <section class="coach-panel"> <h2>Team Roster</h2>
+    <div class="coach-table-wrap">
+    <table class="coach-roster-table">
+    <thead> <tr> <th>#</th> <th>Player</th> <th>Position</th> <th>MA</th> <th>ST</th> <th>AG</th> <th>PA</th> <th>AV</th> <th>Skills</th> <th>SPP</th> <th>Value</th> <th>Status</th> </tr> </thead>
+    <tbody id="coach-roster-body"> </tbody> </table> </div>
+    </section>
+    <!-- ===================================================== TEAM SKILLS & TRAITS REFERENCE ====================================================== -->
+    <section class="coach-panel" id="coach-skills-panel"> <h2>Skills & Traits Reference</h2> <p class="coach-skills-intro">Skills and traits belonging to players on your current team roster. Each skill appears once. Descriptions include applicable rulebook references and errata.</p>
+    <div class="coach-table-wrap">
+    <table class="coach-skills-table">
+    <thead><tr><th>SKILL / TRAIT</th><th>QUICK EXPLANATION</th></tr></thead>
+    <tbody id="coach-skills-body"><tr><td colspan="2">Loading skills and traits...</td></tr></tbody> </table> </div>
+    </section> 
+  </template>
+  <dialog id="review" class="coach-purchase-modal-card" aria-labelledby="reviewTitle">
+    <div class="tag" id="target"></div><h2 id="reviewTitle"></h2>
+    <div id="figures"></div>
+    <div aria-live="polite"><p id="result"></p><p id="scope" class="hint"></p></div>
+    <div id="decision" class="row">
+      <button id="dismiss" type="button" autofocus>Cancel</button>
+      <button id="simulate" type="button" hidden>Simulate</button>
+      <button id="buy" type="button" hidden>Record purchase</button>
+    </div>
+  </dialog>
+</div>
+<script type="module">
+// DOM helpers | all league data is plain text
+// ============================================================
+const $=id=>document.getElementById(id==='signin'?'coach-login-form':id);
+const text=(id,value)=>$(id).textContent=value;
+const gp=value=>value===''||!Number.isFinite(Number(value))?'—':Number(value).toLocaleString('en-GB')+' GP';
+const normal=value=>String(value||'').trim().toLowerCase();
+function add(parent,tag,value,cls=''){
+  const el=document.createElement(tag);
+  if(value!==undefined) el.textContent=value;
+  if(cls) el.className=cls;
+  parent.append(el);
+  return el;
+}
+// ============================================================
+// Live dashboard markup and section order. Display-only controls
+// stay disabled until their Firebase handlers are ready.
+// ============================================================
+const cash=n=>n===''||!Number.isFinite(Number(n))?'–':Number(n).toLocaleString('en-GB');
+function render(data,purchase){
+  const team=data.team;
+  $('dashboard').replaceChildren($('layout').content.cloneNode(true));
+  $('coach-logout').onclick=()=>$('logout').click();
+  text('copy-id','Copy ending '+data.workbookSuffix);
+  text('coach-team-name',team.teamName);
+  text('coach-name',data.coach.name);
+  text('coach-team-race',team.race);
+  text('coach-team-id',team.teamId);
+  text('coach-season',team.seasonId);
+  const logo=$('coach-team-logo');
+  logo.hidden=true;
+  if(/^https:\/\/img1\.wsimg\.com\//i.test(team.logoUrl)){
+    logo.onerror=()=>logo.hidden=true;
+    logo.src=team.logoUrl;
+    logo.hidden=false;
+  }
+  const standing=$('coach-standing-body');
+  standing.replaceChildren();
+  const line=add(standing,'tr');
+  if(data.standing?.length===10) data.standing.forEach((value,i)=>{
+    const cell=add(line,'td');
+    if(i!==1){cell.textContent=value;return;}
+    cell.dataset.code=team.teamId;
+    cell.setAttribute('aria-label',value);
+    add(cell,'span',value);
+  });
+  else add(line,'td','Standings unavailable.').colSpan=10;
+
+  // ----------------------------------------------------------
+  // Player advancement cards
+  // ----------------------------------------------------------
+  const advances=$('coach-advancements');
+  advances.replaceChildren();
+  if(!data.advancements.length) add(advances,'div','No players can currently advance.','coach-advancement-empty');
+  for(const p of data.advancements){
+    const card=add(advances,'div',undefined,'coach-advancement-card');
+    const identity=add(card,'div',undefined,'coach-advancement-player');
+    add(identity,'div','#'+p.number,'coach-advancement-number');
+    const name=add(identity,'div');
+    add(name,'strong',p.playerName);
+    add(name,'span',p.position);
+    const stats=add(card,'div',undefined,'coach-advancement-stats');
+    for(const [label,value] of [['Available SPP',p.availableSpp],['Career SPP',p.careerSpp],['Next Advancement','#'+p.nextAdvancement],
+      ['Primary',p.primary],['Secondary',p.secondary]]){
+      const field=add(stats,'div');
+      add(field,'span',label);
+      add(field,'strong',value);
+    }
+    const options=add(card,'div',undefined,'coach-advancement-options');
+    add(options,'div','Affordable Options','coach-advancement-options-title');
+    for(const o of p.options){
+      const item=add(options,'div',undefined,'coach-advancement-option');
+      add(item,'span',o.type);
+      add(item,'strong',o.cost+' SPP');
+    }
+  }
+
+  // ----------------------------------------------------------
+  // Team management | Buy opens a review. It never posts a debit.
+  // ----------------------------------------------------------
+  const active=data.players.filter(p=>!['released','retired','dead'].includes(normal(p.status))).length;
+  const summary={treasury:cash(team.treasury),players:active,rerolls:team.rerolls,apothecary:team.apothecary,
+    'assistant-coaches':team.assistantCoaches,cheerleaders:team.cheerleaders,'dedicated-fans':team.dedicatedFans};
+  for(const [field,value] of Object.entries(summary)) text('coach-management-'+field,value);
+  for(const item of data.purchases){
+    const key=item.purchaseKey==='assistantCoach'?'assistant-coach':item.purchaseKey;
+    const button=$('coach-management-buy-'+key);
+    if(!button) continue;
+    button.querySelector('strong').textContent=cash(item.cost);
+    button.title=item.allowed?'Review '+item.label:item.reason;
+    button.disabled=!item.allowed;
+    if(item.allowed) button.onclick=()=>purchase(team,item);
+    else add(button.parentElement,'small',item.reason,'limit');
+  }
+
+  // ----------------------------------------------------------
+  // Fixtures | no submission lookup or journeyman synchronisation
+  // ----------------------------------------------------------
+  const games=$('coach-games');
+  games.replaceChildren();
+  if(!data.games.length) games.textContent='No fixtures available.';
+  for(const g of data.games){
+    const card=add(games,'div',undefined,'coach-game-card'+(g.isBye?' coach-game-bye':''));
+    add(card,'div','Round '+g.round,'coach-game-round');
+    add(card,'strong',g.isBye?'Bye week':g.homeTeamName+' vs '+g.awayTeamName);
+    const final=['completed','final','played','forfeit','forfeited'].includes(normal(g.status));
+    const score=final&&g.homeScore!==''&&g.awayScore!==''?'Score '+g.homeScore+'-'+g.awayScore:'';
+    add(card,'div',g.isBye?'No game this round':[g.gameId,g.date,g.status,score].filter(Boolean).join(' | '),'coach-game-details');
+  }
+
+  // ----------------------------------------------------------
+  // Roster and skill reference | keep available SPP in the roster
+  // ----------------------------------------------------------
+  function rank(p){
+    const status=normal(p.status);
+    if(status==='dead') return 3;
+    if(['retired','released'].includes(status)) return 2;
+    return p.mng===true||normal(p.mng)==='yes'?1:0;
+  }
+  const roster=data.players.concat(data.journeymen.map(p=>({...p,jm:true})));
+  roster.sort((a,b)=>rank(a)-rank(b)||Number(a.number)-Number(b.number));
+  for(const p of roster){
+    const tr=add($('coach-roster-body'),'tr',undefined,rank(p)===3?'coach-player-dead':rank(p)===2?'coach-player-retired':'');
+    for(const v of [p.number,p.playerName+(p.jm?' (JM)':''),p.position,p.ma,p.st,p.ag,p.pa,p.av,p.skills,p.spp,cash(p.value)])
+      add(tr,'td',v===''?'–':v);
+    const status=[p.status,rank(p)===1?'MNG':'',Number(p.niggling)>0?'Niggling '+p.niggling:''].filter(Boolean).join(' / ');
+    const cell=add(tr,'td',undefined,'coach-roster-status-cell');
+    const content=add(cell,'div',undefined,'coach-roster-status-content');
+    add(content,'span',status,'coach-roster-status-text');
+    if(normal(p.status)==='active'&&!p.jm){
+      const retire=add(content,'button','×','coach-roster-retire-button');
+      retire.disabled=true;
+      retire.setAttribute('aria-label','Retirement disabled in copy trial');
+    }
+  }
+  const skills=$('coach-skills-body');
+  skills.replaceChildren();
+  if(!data.skillReference.length) add(add(skills,'tr'),'td','No skills or traits found.').colSpan=2;
+  for(const s of data.skillReference){
+    const row=add(skills,'tr');
+    const name=add(add(row,'td'),'div',undefined,'coach-skills-name-row');
+    add(name,'strong',s.skill);
+    if(s.rulebookPage) add(name,'small',/^\d+$/.test(s.rulebookPage)?'RB p. '+s.rulebookPage:s.rulebookPage,'coach-skills-page');
+    const desc=add(row,'td',s.description);
+    if(s.errataReference) add(desc,'small',s.errataReference,s.isErrata?'coach-skills-errata':'');
+  }
+  $('dashboard').hidden=false;
+}
+
+// Session, cancellation and errors | never display tokens or raw replies
+// ============================================================
+let revision=0,request=null;
+function message(value,error=false){
+  text('message',value);
+  text('login-status',value);
+  $('login-status').className=error?'error':'';
+  $('message').className=error?'error':'';
+  $('message').hidden=!$('login').hidden||!value;
+}
+function clearTeam(){
+  revision++;
+  if($('review').open) $('review').close();
+  $('figures').replaceChildren();
+  for(const id of ['reviewTitle','target','scope','result']) text(id,'');
+  $('buy').onclick=$('simulate').onclick=null;
+  if(request) request.abort();
+  request=null;
+  text('copy-id','Copy trial');
+  $('dashboard').hidden=true;
+  $('dashboard').replaceChildren();
+  return revision;
+}
+function lockForm(disabled){
+  for(const field of $('signin').elements) field.disabled=disabled;
+}
+const errors={
+  COPY:'Copy setup unavailable. Check the workbook name, deployment and preparePurchaseCopy.',
+  REQUEST:'The preview request was rejected. Check the test files are from the same release.',
+  ACCESS:'Coach access denied. Check the active profile, email, role and assigned team.',
+  SEASON:'The team or fixtures do not match the active season. Check Teams, Games and Seasons.',
+  DATA:'The team could not be loaded. Check the Coach API and the team records.'
+};
+
+// ============================================================
+// Use an isolated Firebase session with the existing project config.
+// ============================================================
+async function start(){
+  const [{app},sdk,authSdk,store]=await Promise.all([
+    import('./shared/firebase-config.js'),
+    import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
+    import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js'),
+    import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js')
+  ]);
+  if(app.options.projectId!=='rumbletrain-blood-bowl') throw new Error();
+  const preview=sdk.initializeApp(app.options,'rumble-copy-trial');
+  const auth=authSdk.initializeAuth(preview,{persistence:authSdk.browserSessionPersistence});
+  const db=store.getFirestore(preview);
+  const current=(user,version)=>version===revision&&auth.currentUser===user;
+
+  // ----------------------------------------------------------
+  // Read the team picker from Firestore. Apps Script verifies all access again.
+  // ----------------------------------------------------------
+  async function load(user,wanted='',receipt=''){
+    saving=false;
+    const version=clearTeam();
+    $('refresh').disabled=true;
+    $('team').disabled=true;
+    message('Checking your coach profile…');
+    let reason='Could not read your coach profile. Check Firestore access and try again.';
+    let timer;
+    try{
+      const snapshot=await store.getDocFromServer(store.doc(db,'coachUsers',user.uid));
+      if(!current(user,version)) return;
+      const profile=snapshot.exists()?snapshot.data():null;
+      reason=errors.ACCESS;
+      if(profile?.active!==true||!Array.isArray(profile.teamIds)) throw new Error();
+      const ids=[...new Set(profile.teamIds.filter(id=>typeof id==='string').map(id=>id.trim().toUpperCase()).filter(Boolean))];
+      if(!ids.length) throw new Error();
+      if(!ids.includes('CAR')) throw new Error();
+      const id='CAR';
+      $('team').replaceChildren(...ids.map(value=>new Option(value,value)));
+      if(ids.length>1) $('team').prepend(new Option('Select a team',''));
+      $('choose').hidden=true;
+      $('team').value=id;
+      if(!id){message('Select a team to load your roster.');return;}
+
+      // ------------------------------------------------------
+      // One read-only POST. No token in the URL, no JSONP or access code.
+      // ------------------------------------------------------
+      message('Loading '+id+' from Apps Script…');
+      reason='Your Firebase session could not be verified. Log out and sign in again.';
+      const idToken=await user.getIdToken();
+      if(!current(user,version)) return;
+      const controller=new AbortController();
+      request=controller;
+      timer=setTimeout(()=>controller.abort(),45000);
+      reason='No readable response from Apps Script. Check the test deployment and browser network access.';
+      const response=await fetch(FIREBASE_TEST_WEBAPP_URL,{
+        method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},credentials:'omit',redirect:'follow',
+        cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal,
+        body:JSON.stringify({action:'copyDashboard',teamId:id,idToken})
+      });
+      if(!response.ok) throw new Error();
+      reason='Expected JSON. Check that the test deployment includes the new doPost branch.';
+      const data=await response.json();
+      if(!current(user,version)) return;
+      if(data?.ok!==true){
+        if(Object.hasOwn(errors,data?.error)) reason=errors[data.error];
+        throw new Error();
+      }
+      reason=errors.DATA;
+      if(String(data.team?.teamId||'').trim().toUpperCase()!==id) throw new Error();
+      reason=errors.COPY;
+      if(data.copyOnly!==true||data.team.seasonId!=='2026-S01'||!data.workbookSuffix) throw new Error();
+      render(data,purchase);
+      message(receipt);
+      if(receipt) $('message').scrollIntoView({block:'center'});
+    }catch(err){
+      if(!current(user,version)) return;
+      text('copy-id','Copy trial');
+      $('dashboard').hidden=true;
+      $('dashboard').replaceChildren();
+      if(reason===errors.ACCESS){$('team').replaceChildren();$('choose').hidden=true;}
+      message((receipt?receipt+'. ':'')+(err.name==='AbortError'?'Loading took over 45 seconds. Choose Refresh to retry.':reason),true);
+    }finally{
+      clearTimeout(timer);
+      if(current(user,version)){$('refresh').disabled=false;$('team').disabled=false;request=null;}
+    }
+  }
+
+  // ----------------------------------------------------------
+  // ============================================================
+  // STEP 7A | Server review, simulation and optional trial purchase
+  // ============================================================
+  const review=$('review');
+  let saving=false;
+  review.oncancel=event=>{if(saving) event.preventDefault();};
+  $('dismiss').onclick=()=>{if(!saving) review.close();};
+  const issues={
+    ...errors,REQUEST:'Check the Step 7A files and the test deployment version.',
+    RULES:'Check the roster rules, sheet price and current team counts before continuing.',
+    STALE:'The price, balance or count has changed. Refresh before reviewing again.',
+    DISABLED:'Recording is disabled. Refresh and use the simulation.',
+    BUSY:'Another transaction is in progress. Try again shortly.',
+    REJECTED:'The league declined this purchase. Refresh to see the latest balance.',
+    ROW:'No suitable blank transaction row. Ask the commissioner to check the sheet.',
+    BALANCE:'The transaction row and the team show different opening balances. Ask the commissioner to check the formulas.',
+    CHECK_LEDGER:'Purchase status uncertain. Check TeamTransactions before attempting another purchase.'
+  };
+
+  async function purchase(team,item,quote=null,record=false){
+    const user=auth.currentUser,version=revision;
+    if(!user||saving) return;
+    const operation=!quote?'review':record?'commit':'simulate';
+    const teamId=String(team.teamId).trim().toUpperCase(),seasonId=String(team.seasonId).trim();
+    const purchaseKey=item.purchaseKey;
+    const modal=$('decision'),simulate=$('simulate'),buy=$('buy');
+    const valid=()=>current(user,version)&&review.open&&modal===$('decision');
+    let sent=false,timer;
+    function busy(value){
+      saving=value;
+      $('dismiss').disabled=value;
+      simulate.disabled=value;
+      buy.disabled=value;
+    }
+    function show(line,caption=''){
+      text('result',line);
+      text('scope',caption);
+    }
+    if(!quote){
+      text('reviewTitle',item.label);
+      text('target','COPY · '+team.teamName+' · '+seasonId);
+      $('figures').replaceChildren();
+      text('dismiss','Cancel');
+      review.showModal();
+    }
+    simulate.hidden=buy.hidden=true;
+    busy(true);
+    show(record?'Recording purchase…':quote?'Checking the simulation…':'Checking price and availability…');
+    try{
+      const idToken=await user.getIdToken();
+      if(!valid()) return;
+      const payload={action:'copyManagement',operation,teamId,seasonId,purchaseKey,idToken};
+      if(quote) Object.assign(payload,{requestId:quote.requestId,expectedCost:quote.cost,expectedTreasury:quote.treasury,expectedCount:quote.current});
+      const controller=new AbortController();
+      request=controller;
+      timer=setTimeout(()=>controller.abort(),45000);
+      sent=true;
+      const response=await fetch(FIREBASE_TEST_WEBAPP_URL,{
+        method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},credentials:'omit',redirect:'follow',
+        cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal,body:JSON.stringify(payload)
+      });
+      if(!response.ok) throw new Error();
+      const d=await response.json();
+      if(!valid()) return;
+      text('dismiss','Close');
+      if(d?.ok!==true){
+        if(d?.error==='ACCESS'){
+          busy(false);
+          clearTeam();
+          $('choose').hidden=true;
+          $('team').replaceChildren();
+          message(errors.ACCESS,true);
+          return;
+        }
+        if(d?.error==='CHECK_LEDGER') $('costs').querySelectorAll('button').forEach(b=>b.disabled=true);
+        show(Object.hasOwn(issues,d?.error)?issues[d.error]:record?issues.CHECK_LEDGER:issues.DATA);
+        return;
+      }
+      if(d.copyOnly!==true||d.teamId!==teamId||d.seasonId!==seasonId||d.purchaseKey!==purchaseKey||d.operation!==operation) throw new Error();
+      if(d.submitted===true&&record&&d.transactionId){
+        busy(false);
+        review.close();
+        const receipt=(d.replayed?'Already recorded · ':'Purchase recorded · ')+d.transactionId+' · '+item.label;
+        await load(user,teamId,receipt);
+        return;
+      }
+      if(d.submitted!==false||!Number.isSafeInteger(d.cost)||!Number.isSafeInteger(d.treasury)) throw new Error();
+      const figures=$('figures');
+      figures.replaceChildren();
+      for(const [label,value] of [['Cost',gp(d.cost)],['Treasury now',gp(d.treasury)],['Treasury after',gp(d.after)],
+        ['Quantity',d.current+(d.allowed?' → '+(d.current+1):'')+' of '+d.max]]){
+        const row=add(figures,'div');
+        add(row,'span',label);
+        add(row,'strong',value);
+      }
+      if(!d.allowed){show(d.reason||'Unavailable','No purchase was made.');return;}
+      if(record) throw new Error();
+      if(quote){show('Simulation passed. No league data changed.','Projected balance '+gp(d.after)+'. Your treasury remains '+gp(d.treasury)+'.');return;}
+      show(d.canWrite?'Recording is enabled for this team.':'Simulation only',d.canWrite?
+        'Record in copy debits the test workbook. Simulate leaves it unchanged.':'No transaction will be recorded.');
+      const next={...d,requestId:crypto.randomUUID()};
+      text('dismiss','Cancel');
+      simulate.hidden=false;
+      simulate.onclick=()=>purchase(team,item,next,false);
+      if(d.canWrite===true&&purchaseKey==='assistantCoach'&&d.treasury===15000&&d.cost===10000&&d.current===0){
+        buy.hidden=false;
+        text('buy','Record in copy · '+gp(d.cost));
+        buy.onclick=()=>purchase(team,item,next,true);
+      }
+    }catch(err){
+      if(valid()){
+        if(record&&sent) $('costs').querySelectorAll('button').forEach(b=>b.disabled=true);
+        show(record&&sent?issues.CHECK_LEDGER:'Could not complete the check. Refresh and try again.');
+        text('dismiss','Close');
+      }
+    }finally{
+      clearTimeout(timer);
+      if(valid()){request=null;busy(false);}
+    }
+  }
+
+  // Sign-in, session restore, team switch, refresh and logout
+  // ----------------------------------------------------------
+  $('signin').onsubmit=async event=>{
+    event.preventDefault();
+    const password=$('password').value;
+    $('password').value='';
+    lockForm(true);
+    message('Signing in…');
+    try{await authSdk.signInWithEmailAndPassword(auth,$('email').value.trim(),password);}
+    catch(err){
+      lockForm(false);
+      message(err.code==='auth/too-many-requests'?'Too many attempts. Please try later.':'Sign-in failed. Check your email, password and connection.',true);
+    }
+  };
+  $('refresh').onclick=$('team').onchange=()=>{if(auth.currentUser) load(auth.currentUser,$('team').value);};
+  $('logout').onclick=async ()=>{
+    saving=false;
+    clearTeam();
+    $('logout').disabled=true;
+    $('refresh').disabled=true;
+    $('choose').hidden=true;
+    $('team').replaceChildren();
+    message('Signing out…');
+    try{await authSdk.signOut(auth);}
+    catch(err){message('Sign-out failed. Try Log out again.',true);}
+    finally{$('logout').disabled=false;}
+  };
+  authSdk.onAuthStateChanged(auth,user=>{
+    saving=false;
+    clearTeam();
+    $('signin').reset();
+    $('login').hidden=!!user;
+    $('tools').hidden=!user;
+    $('choose').hidden=true;
+    $('team').replaceChildren();
+    lockForm(!!user);
+    message('');
+    if(user) load(user);
+  });
+}
+window.addEventListener('pagehide',clearTeam);
+window.addEventListener('pageshow',event=>{if(event.persisted) location.reload();});
+if(!/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(FIREBASE_TEST_WEBAPP_URL)||FIREBASE_TEST_WEBAPP_URL.includes('/AKfycbyIKfYR')){
+  message('Set the separate copy deployment URL near the top of this file before signing in.',true);
+}else start().catch(()=>message('Firebase could not start. Check the shared config, SDK imports and browser storage.',true));
+</script>
+</body>
+</html>
