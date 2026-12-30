@@ -56,6 +56,10 @@
            APPS SCRIPT BACKEND VERIFICATION
            ====================================================== -->
       <button id="backend-test-button" type="button">TEST APPS SCRIPT BACKEND</button>
+      <!-- ======================================================
+           FIREBASE COACH PORTAL DATA TEST
+           ====================================================== -->
+      <button id="portal-test-button" type="button">TEST COACH PORTAL DATA</button>
       <button id="logout-button" type="button">LOG OUT</button>
     </section>
   </main>
@@ -171,6 +175,43 @@
         message('Backend verification submitted. Check the new browser tab.');
       }catch(error){
         message('Backend test failed: '+error.message,true);
+      }finally{
+        button.disabled=false;
+      }
+    });
+    
+    // ======================================================
+    // FIREBASE — TEST FULL COACH PORTAL DATA
+    // Read-only test through the Apps Script backend.
+    // ======================================================
+    $('portal-test-button').addEventListener('click',async()=>{
+      const button=$('portal-test-button');
+      button.disabled=true;
+
+      try{
+        const user=auth.currentUser;
+        if(!user) throw new Error('Please sign in first.');
+        if(!FIREBASE_TEST_WEBAPP_URL.startsWith('https://script.google.com/macros/s/')) throw new Error('Test URL not configured.');
+
+        const token=await user.getIdToken();
+        const form=document.createElement('form');
+        form.method='POST';
+        form.action=FIREBASE_TEST_WEBAPP_URL;
+        form.target='_blank';
+        form.style.display='none';
+
+        [['action','firebasePortalTest'],['idToken',token],['teamId','CAR']].forEach(([name,value])=>{
+          const input=document.createElement('input');
+          input.type='hidden';input.name=name;input.value=value;
+          form.appendChild(input);
+        });
+
+        document.body.appendChild(form);
+        form.submit();
+        form.remove();
+        message('Coach Portal data test submitted. Check the new browser tab.');
+      }catch(error){
+        message('Coach Portal test failed: '+error.message,true);
       }finally{
         button.disabled=false;
       }
