@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Rumble Bowl · Coach Portal Preview</title>
+  <title>Rumble Bowl · Team management test</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Graduate&display=swap">
   <style>
     /* ============================================================
@@ -98,6 +98,26 @@
       .metric strong{font-size:18px}#costs div{padding:12px;font-size:13px}#costs small,.hint{font-size:12px}
       #roster td:first-child,#roster th:first-child{min-width:116px;max-width:124px}td,th{padding:10px}
     }
+    /* ============================================================
+       Step 7A | Management review and confirmation
+       ============================================================ */
+    #costs>div{display:flex;flex-direction:column;gap:4px}
+    #costs .price{padding:0}
+    #costs small{margin:0 0 8px}
+    #costs button{margin-top:auto;width:100%;padding:8px;min-height:39px;background:var(--ink);color:white;border:0}
+    #costs button.check{background:#fff;color:var(--ink);border:1px solid #9aadb4}
+    #costs button:hover{box-shadow:0 0 0 2px #819ca7}
+    #trial{padding:12px 20px;background:#fff;border-top:1px solid var(--line);font-size:14px}
+    #review{width:min(440px,94%);color:var(--ink);border:0;border-top:7px solid var(--ink);border-radius:12px;padding:24px;box-shadow:0 8px 40px #0003}
+    #review::backdrop{background:#0a2532a6}
+    #review h2{font-size:23px;margin-top:4px}
+    #figures{margin:18px 0}
+    #figures div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:9px 0}
+    #result{font-weight:bold}
+    #scope{margin:6px 0 20px}
+    #simulate{background:var(--ink);color:white}
+    #buy{background:#9b2727;color:white;width:100%;border:none}
+    #decision{justify-content:flex-end}
   </style>
 </head>
 <body>
@@ -106,7 +126,7 @@
        Login | disabled until Firebase has initialised
        ============================================================ -->
   <section id="login">
-    <span class="tag">Rumble Bowl · Read-only test</span>
+    <span class="tag">Rumble Bowl · Team management test</span>
     <h1>Coach Portal</h1>
     <p>Sign in with your Firebase coach account.</p>
     <form id="signin" method="post">
@@ -118,7 +138,7 @@
     </form>
   </section>
   <nav id="tools" aria-label="Coach account" hidden>
-    <strong class="display">Rumble Bowl · Coach Portal</strong><span class="tag">Read only</span><span class="spacer"></span>
+    <strong class="display">Rumble Bowl · Coach Portal</strong><span class="tag">Purchase test</span><span class="spacer"></span>
     <label id="choose" hidden>Team <select id="team"></select></label>
     <button id="refresh" type="button">Refresh</button><button id="logout" type="button">Log out</button>
   </nav>
@@ -126,7 +146,20 @@
   <noscript>Enable JavaScript to use the Coach Portal.</noscript>
   <div id="dashboard" hidden></div>
   <!-- ============================================================
-       Data is displayed through textContent. No league action controls.
+       Review one server-validated team purchase
+       ============================================================ -->
+  <dialog id="review" aria-labelledby="reviewTitle">
+    <div class="tag" id="target"></div><h2 id="reviewTitle"></h2>
+    <div id="figures"></div>
+    <div aria-live="polite"><p id="result"></p><p id="scope" class="hint"></p></div>
+    <div id="decision" class="row">
+      <button id="dismiss" type="button" autofocus>Cancel</button>
+      <button id="simulate" type="button" hidden>Simulate</button>
+      <button id="buy" type="button" hidden>Record purchase</button>
+    </div>
+  </dialog>
+  <!-- ============================================================
+       Data is displayed through textContent. Only team management purchases can be reviewed.
        ============================================================ -->
   <template id="layout">
     <header id="hero">
@@ -137,6 +170,7 @@
     <section class="panel">
       <div class="heading"><h2>Team management</h2><span class="hint" id="updated"></span></div>
       <div id="metrics"></div><div id="costs"></div>
+      <p id="trial">Review checks the current cost and limits. Simulate leaves the treasury unchanged.</p>
     </section>
     <section class="panel">
       <div class="heading"><h2>Team roster</h2><span class="hint" id="count"></span></div>
@@ -190,7 +224,7 @@ function table(id,headers,rows,values,empty,decorate){
 // ============================================================
 // Team header and current management options
 // ============================================================
-function render(data){
+function render(data,purchase){
   $('dashboard').replaceChildren($('layout').content.cloneNode(true));
   const t=data.team;
   text('season',t.teamId+' · '+t.seasonId);
@@ -214,6 +248,11 @@ function render(data){
     add(box,'b',p.label);
     add(box,'div',gp(p.cost),'price');
     add(box,'small',p.allowed===true?'Available':p.reason||'Unavailable',p.allowed===true?'yes':'');
+    if(!p.purchaseKey){text('trial','Update the Apps Script test deployment to Step 7A to review purchases.');return;}
+    const button=add(box,'button',p.allowed?'Review':'Check limit',p.allowed?'':'check');
+    button.type='button';
+    button.setAttribute('aria-label',(p.allowed?'Review ':'Check limit for ')+p.label);
+    button.onclick=()=>purchase(t,p);
   });
 
   // ----------------------------------------------------------
@@ -263,6 +302,10 @@ function message(value,error=false){
 }
 function clearTeam(){
   revision++;
+  if($('review').open) $('review').close();
+  $('figures').replaceChildren();
+  for(const id of ['reviewTitle','target','scope','result']) text(id,'');
+  $('buy').onclick=$('simulate').onclick=null;
   if(request) request.abort();
   request=null;
   $('dashboard').hidden=true;
@@ -290,7 +333,7 @@ async function start(){
     import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js')
   ]);
   if(app.options.projectId!=='rumbletrain-blood-bowl') throw new Error();
-  const preview=sdk.initializeApp(app.options,'rumble-portal-preview');
+  const preview=sdk.initializeApp(app.options,'rumble-portal-management-test');
   const auth=authSdk.initializeAuth(preview,{persistence:authSdk.browserSessionPersistence});
   const db=store.getFirestore(preview);
   const current=(user,version)=>version===revision&&auth.currentUser===user;
@@ -298,7 +341,8 @@ async function start(){
   // ----------------------------------------------------------
   // Read the team picker from Firestore. Apps Script verifies all access again.
   // ----------------------------------------------------------
-  async function load(user,wanted=''){
+  async function load(user,wanted='',receipt=''){
+    saving=false;
     const version=clearTeam();
     $('refresh').disabled=true;
     $('team').disabled=true;
@@ -346,14 +390,14 @@ async function start(){
       }
       reason=errors.DATA;
       if(String(data.team?.teamId||'').trim().toUpperCase()!==id) throw new Error();
-      render(data);
-      message('');
+      render(data,purchase);
+      message(receipt);
     }catch(err){
       if(!current(user,version)) return;
       $('dashboard').hidden=true;
       $('dashboard').replaceChildren();
       if(reason===errors.ACCESS){$('team').replaceChildren();$('choose').hidden=true;}
-      message(err.name==='AbortError'?'Loading took over 45 seconds. Choose Refresh to retry.':reason,true);
+      message((receipt?receipt+'. ':'')+(err.name==='AbortError'?'Loading took over 45 seconds. Choose Refresh to retry.':reason),true);
     }finally{
       clearTimeout(timer);
       if(current(user,version)){$('refresh').disabled=false;$('team').disabled=false;request=null;}
@@ -361,6 +405,127 @@ async function start(){
   }
 
   // ----------------------------------------------------------
+  // ============================================================
+  // STEP 7A | Server review, simulation and optional trial purchase
+  // ============================================================
+  const review=$('review');
+  let saving=false;
+  review.oncancel=event=>{if(saving) event.preventDefault();};
+  $('dismiss').onclick=()=>{if(!saving) review.close();};
+  const issues={
+    ...errors,REQUEST:'Check the Step 7A files and the test deployment version.',
+    RULES:'Check the roster rules, sheet price and current team counts before continuing.',
+    STALE:'The price, balance or count has changed. Refresh before reviewing again.',
+    DISABLED:'Recording is disabled. Refresh and use the simulation.',
+    BUSY:'Another transaction is in progress. Try again shortly.',
+    REJECTED:'The league declined this purchase. Refresh to see the latest balance.',
+    ROW:'No suitable blank transaction row. Ask the commissioner to check the sheet.',
+    BALANCE:'The transaction row and the team show different opening balances. Ask the commissioner to check the formulas.',
+    CHECK_LEDGER:'Purchase status uncertain. Check TeamTransactions before attempting another purchase.'
+  };
+
+  async function purchase(team,item,quote=null,record=false){
+    const user=auth.currentUser,version=revision;
+    if(!user||saving) return;
+    const operation=!quote?'review':record?'commit':'simulate';
+    const teamId=String(team.teamId).trim().toUpperCase(),seasonId=String(team.seasonId).trim();
+    const purchaseKey=item.purchaseKey;
+    const modal=$('decision'),simulate=$('simulate'),buy=$('buy');
+    const valid=()=>current(user,version)&&review.open&&modal===$('decision');
+    let sent=false,timer;
+    function busy(value){
+      saving=value;
+      $('dismiss').disabled=value;
+      simulate.disabled=value;
+      buy.disabled=value;
+    }
+    function show(line,caption=''){
+      text('result',line);
+      text('scope',caption);
+    }
+    if(!quote){
+      text('reviewTitle',item.label);
+      text('target',team.teamName+' · '+seasonId);
+      $('figures').replaceChildren();
+      text('dismiss','Cancel');
+      review.showModal();
+    }
+    simulate.hidden=buy.hidden=true;
+    busy(true);
+    show(record?'Recording purchase…':quote?'Checking the simulation…':'Checking price and availability…');
+    try{
+      const idToken=await user.getIdToken();
+      if(!valid()) return;
+      const payload={action:'firebaseManagement',operation,teamId,seasonId,purchaseKey,idToken};
+      if(quote) Object.assign(payload,{requestId:quote.requestId,expectedCost:quote.cost,expectedTreasury:quote.treasury,expectedCount:quote.current});
+      const controller=new AbortController();
+      request=controller;
+      timer=setTimeout(()=>controller.abort(),45000);
+      sent=true;
+      const response=await fetch(FIREBASE_TEST_WEBAPP_URL,{
+        method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},credentials:'omit',redirect:'follow',
+        cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal,body:JSON.stringify(payload)
+      });
+      if(!response.ok) throw new Error();
+      const d=await response.json();
+      if(!valid()) return;
+      text('dismiss','Close');
+      if(d?.ok!==true){
+        if(d?.error==='ACCESS'){
+          busy(false);
+          clearTeam();
+          $('choose').hidden=true;
+          $('team').replaceChildren();
+          message(errors.ACCESS,true);
+          return;
+        }
+        if(d?.error==='CHECK_LEDGER') $('costs').querySelectorAll('button').forEach(b=>b.disabled=true);
+        show(Object.hasOwn(issues,d?.error)?issues[d.error]:record?issues.CHECK_LEDGER:issues.DATA);
+        return;
+      }
+      if(d.teamId!==teamId||d.seasonId!==seasonId||d.purchaseKey!==purchaseKey||d.operation!==operation) throw new Error();
+      if(d.submitted===true&&record&&d.transactionId){
+        busy(false);
+        review.close();
+        const receipt=(d.replayed?'Already recorded · ':'Purchase recorded · ')+d.transactionId+' · '+item.label;
+        await load(user,teamId,receipt);
+        return;
+      }
+      if(d.submitted!==false||!Number.isSafeInteger(d.cost)||!Number.isSafeInteger(d.treasury)) throw new Error();
+      const figures=$('figures');
+      figures.replaceChildren();
+      for(const [label,value] of [['Cost',gp(d.cost)],['Treasury now',gp(d.treasury)],['Treasury after',gp(d.after)],
+        ['Quantity',d.current+(d.allowed?' → '+(d.current+1):'')+' of '+d.max]]){
+        const row=add(figures,'div');
+        add(row,'span',label);
+        add(row,'strong',value);
+      }
+      if(!d.allowed){show(d.reason||'Unavailable','No purchase was made.');return;}
+      if(record) throw new Error();
+      if(quote){show('Simulation passed. No league data changed.','Projected balance '+gp(d.after)+'. Your treasury remains '+gp(d.treasury)+'.');return;}
+      show(d.canWrite?'Recording is enabled for this team.':'Simulation only',d.canWrite?
+        'Record purchase will debit this workbook. Simulate leaves it unchanged.':'No transaction will be recorded.');
+      const next={...d,requestId:crypto.randomUUID()};
+      text('dismiss','Cancel');
+      simulate.hidden=false;
+      simulate.onclick=()=>purchase(team,item,next,false);
+      if(d.canWrite===true){
+        buy.hidden=false;
+        text('buy','Record purchase · '+gp(d.cost));
+        buy.onclick=()=>purchase(team,item,next,true);
+      }
+    }catch(err){
+      if(valid()){
+        if(record&&sent) $('costs').querySelectorAll('button').forEach(b=>b.disabled=true);
+        show(record&&sent?issues.CHECK_LEDGER:'Could not complete the check. Refresh and try again.');
+        text('dismiss','Close');
+      }
+    }finally{
+      clearTimeout(timer);
+      if(valid()){request=null;busy(false);}
+    }
+  }
+
   // Sign-in, session restore, team switch, refresh and logout
   // ----------------------------------------------------------
   $('signin').onsubmit=async event=>{
@@ -377,6 +542,7 @@ async function start(){
   };
   $('refresh').onclick=$('team').onchange=()=>{if(auth.currentUser) load(auth.currentUser,$('team').value);};
   $('logout').onclick=async ()=>{
+    saving=false;
     clearTeam();
     $('logout').disabled=true;
     $('refresh').disabled=true;
@@ -388,6 +554,7 @@ async function start(){
     finally{$('logout').disabled=false;}
   };
   authSdk.onAuthStateChanged(auth,user=>{
+    saving=false;
     clearTeam();
     $('signin').reset();
     $('login').hidden=!!user;
