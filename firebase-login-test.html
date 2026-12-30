@@ -1,1 +1,135 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rumble Bowl — Firebase Login Test</title>
+  <link href="https://fonts.googleapis.com/css2?family=Graduate&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;background:#e9eef0;color:#173d4d;font-family:'Graduate',Arial,sans-serif;padding:20px}
+    .card{width:min(100%,440px);padding:30px;background:#fff;border:1px solid #aab7bc;border-top:7px solid #173d4d;border-radius:12px;box-shadow:0 8px 26px #0002}
+    h1{margin:0 0 12px;font-size:27px;text-align:center}
+    p{font-size:12px;line-height:1.6}
+    label{display:block;margin:15px 0 6px;font-size:12px;font-weight:bold}
+    input{width:100%;padding:12px;border:2px solid #aab7bc;border-radius:6px;font:inherit;font-size:14px}
+    button{width:100%;margin-top:17px;padding:12px;border:0;border-radius:6px;background:#173d4d;color:white;font:inherit;font-size:13px;cursor:pointer}
+    button:disabled{opacity:.5;cursor:wait}
+    .message{margin-top:15px;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+    .error{color:#a61f1f}.success{color:#237543}
+    .profile{margin-top:20px;padding:15px;border:1px solid #aab7bc;border-radius:6px;background:#f4f6f7}
+    .profile p{margin:8px 0}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================
+       FIREBASE LOGIN TEST — HTML
+       ====================================================== -->
+  <main class="card">
+    <h1>COACH PORTAL</h1>
+    <p style="text-align:center">FIREBASE AUTHENTICATION TEST</p>
+
+    <form id="login-form">
+      <label for="email">EMAIL ADDRESS</label>
+      <input id="email" type="email" autocomplete="username" required>
+
+      <label for="password">PASSWORD</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+
+      <button id="login-button" type="submit">SIGN IN</button>
+    </form>
+
+    <div id="message" class="message" role="status" aria-live="polite">Checking login status...</div>
+
+    <!-- PROFILE DISPLAY -->
+    <section id="profile" class="profile" hidden>
+      <h2>ACCOUNT VERIFIED</h2>
+      <p><strong>Coach:</strong> <span id="name"></span></p>
+      <p><strong>Email:</strong> <span id="profile-email"></span></p>
+      <p><strong>Role:</strong> <span id="role"></span></p>
+      <p><strong>Team IDs:</strong> <span id="teams"></span></p>
+      <p><strong>Status:</strong> <span id="status"></span></p>
+      <button id="logout-button" type="button">LOG OUT</button>
+    </section>
+  </main>
+
+  <!-- ======================================================
+       FIREBASE IMPORTS — EXISTING SHARED CONFIG
+       ====================================================== -->
+  <script type="module">
+    import { app, db } from './shared/firebase-config.js';
+    import { getAuth, setPersistence, browserSessionPersistence, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+    import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+    const auth=getAuth(app);
+    const $=id=>document.getElementById(id);
+    let stateVersion=0;
+
+    // ======================================================
+    // UI HELPERS
+    // ======================================================
+    function message(text,error=false){$('message').textContent=text;$('message').className='message '+(error?'error':'success');}
+    function showSignedOut(){ $('login-form').hidden=false;$('profile').hidden=true;$('password').value='';$('login-button').disabled=false; }
+    function showProfile(data,user){
+      $('name').textContent=data.displayName||'-';
+      $('profile-email').textContent=user.email||'-';
+      $('role').textContent=data.role||'-';
+      $('teams').textContent=Array.isArray(data.teamIds)?data.teamIds.join(', '):'-';
+      $('status').textContent=data.active===true?'Active':'Inactive';
+      $('login-form').hidden=true;$('profile').hidden=false;
+    }
+
+    // ======================================================
+    // EMAIL / PASSWORD LOGIN
+    // ======================================================
+    $('login-form').addEventListener('submit',async event=>{
+      event.preventDefault();
+      $('login-button').disabled=true;
+      message('Signing in...');
+      try{
+        await setPersistence(auth,browserSessionPersistence);
+        await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);
+      }catch(error){
+        showSignedOut();
+        message('Sign-in failed: '+(error.code||'Unknown authentication error'),true);
+      }
+    });
+
+    // ======================================================
+    // SESSION AND FIRESTORE PROFILE VERIFICATION
+    // ======================================================
+    onAuthStateChanged(auth,async user=>{
+      const version=++stateVersion;
+      if(!user){showSignedOut();message('Please sign in with your Firebase account.');return;}
+      message('Signed in. Checking Firestore coach profile...');
+      try{
+        const snapshot=await getDoc(doc(db,'coachUsers',user.uid));
+        if(version!==stateVersion)return;
+        if(!snapshot.exists())throw new Error('No coachUsers profile found for this UID.');
+        const profile=snapshot.data();
+        if(profile.active!==true)throw new Error('This coach account is inactive.');
+        if(!Array.isArray(profile.teamIds)||!profile.teamIds.length)throw new Error('No team is assigned to this account.');
+        showProfile(profile,user);
+        message('Firebase Authentication and Firestore profile verified successfully.');
+      }catch(error){
+        if(version!==stateVersion)return;
+        message('Profile verification failed: '+(error.code||error.message),true);
+        await signOut(auth);
+      }
+    });
+
+    // ======================================================
+    // LOGOUT
+    // ======================================================
+    $('logout-button').addEventListener('click',async()=>{
+      message('Signing out...');
+      try{await signOut(auth);}
+      catch(error){message('Logout failed: '+(error.code||error.message),true);}
+    });
+  </script>
+</body>
+</html>
+
