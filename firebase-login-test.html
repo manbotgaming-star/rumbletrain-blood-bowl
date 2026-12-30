@@ -1,222 +1,407 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rumble Bowl — Firebase Login Test</title>
-  <link href="https://fonts.googleapis.com/css2?family=Graduate&display=swap" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Rumble Bowl · Coach Portal Preview</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Graduate&display=swap">
   <style>
+    /* ============================================================
+       RUMBLE BOWL | Existing portal palette and team header
+       ============================================================ */
+    :root{--ink:#173d4d;--dark:#102c37;--line:#ccd7db;--soft:#f4f6f7;--red:#b52828;--muted:#506670;--font:Graduate,Rockwell,Georgia,serif}
     *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;background:#e9eef0;color:#173d4d;font-family:'Graduate',Arial,sans-serif;padding:20px}
-    .card{width:min(100%,440px);padding:30px;background:#fff;border:1px solid #aab7bc;border-top:7px solid #173d4d;border-radius:12px;box-shadow:0 8px 26px #0002}
-    h1{margin:0 0 12px;font-size:27px;text-align:center}
-    p{font-size:12px;line-height:1.6}
-    label{display:block;margin:15px 0 6px;font-size:12px;font-weight:bold}
-    input{width:100%;padding:12px;border:2px solid #aab7bc;border-radius:6px;font:inherit;font-size:14px}
-    button{width:100%;margin-top:17px;padding:12px;border:0;border-radius:6px;background:#173d4d;color:white;font:inherit;font-size:13px;cursor:pointer}
-    button:disabled{opacity:.5;cursor:wait}
-    .message{margin-top:15px;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
-    .error{color:#a61f1f}.success{color:#237543}
-    .profile{margin-top:20px;padding:15px;border:1px solid #aab7bc;border-radius:6px;background:#f4f6f7}
-    .profile p{margin:8px 0}
     [hidden]{display:none!important}
+    body{margin:0;background:#e9eef0;color:var(--ink);font:15px/1.45 Arial,sans-serif}
+    main{width:min(1380px,96%);margin:22px auto 48px}
+    main:has(#login:not([hidden])){display:grid;min-height:calc(100svh - 70px);align-content:center;justify-items:center}
+    h1,h2,p{margin:0}
+    h1,h2,.display,button,th,.metric strong,.tag{font-family:var(--font);font-weight:700;text-transform:uppercase}
+    h1{font-size:clamp(25px,3.1vw,43px);line-height:1.12}
+    h2{font-size:19px;letter-spacing:.3px}
+    .panel,#login,#hero{background:white;border:1px solid #b7c7cd;border-radius:12px;box-shadow:0 5px 16px #102c3710;overflow:hidden}
+    #login{width:min(100%,440px);padding:34px;border-top:7px solid var(--ink);box-shadow:0 8px 26px #0002}
+    #login h1{font-size:32px;margin:7px 0 9px}
+    #login label{display:block;margin:19px 0 5px;font-size:13px}
+    .tag{display:inline-block;color:var(--red);font-size:12px;letter-spacing:1px}
+    input,select,button{border:1px solid #93aab3;border-radius:6px;padding:11px 14px;color:var(--ink);background:#fff;font-size:15px;min-height:44px}
+    button{cursor:pointer;font-size:13px}
+    button:hover{background:#edf4f6}
+    button:disabled{cursor:wait;opacity:.62}
+    :focus-visible{outline:3px solid #ce8817;outline-offset:2px}
+    #login input,#login button{width:100%}
+    #login button{margin-top:22px;background:var(--ink);color:#fff;border:0}
+    #login button:hover{background:var(--dark)}
+    #message{padding:12px 5px;text-align:center;max-width:100%;overflow-wrap:anywhere}
+    #message:empty{display:none}
+    #message.error{color:#931d1d;background:#fff0f0;border-radius:6px;margin-top:10px;padding:12px}
+    #tools,.row,.heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    #tools{margin-bottom:16px}
+    #tools strong{font-size:19px}
+    .spacer{flex:1}
+    #dashboard{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+    #hero{display:flex;align-items:center;gap:30px;padding:25px 34px;border:0;color:white;min-height:185px;
+      background:repeating-linear-gradient(135deg,#ffffff06 0 2px,transparent 2px 9px),linear-gradient(105deg,#102f3c,#194b5d 55%,#0c2631)}
+    #crest{width:165px;height:145px;object-fit:contain;filter:drop-shadow(0 4px 5px #0004)}
+    #identity{flex:1;overflow-wrap:anywhere}
+    #identity p{margin:7px 0;color:#d5e7ed}
+    #hero .money{text-align:right;border-left:1px solid #ffffff45;padding-left:28px}
+    .money strong{display:block;font-size:clamp(19px,2vw,30px)}
+    .money small{color:#d9edef}
+    .heading{justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+    .hint,small,#login p{color:var(--muted);font-size:14px}
+    #metrics,#costs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+    .metric{padding:16px 10px;text-align:center;box-shadow:inset -1px -1px var(--line)}
+    .metric strong{font-size:24px;display:block}
+    #costs{grid-template-columns:repeat(4,minmax(0,1fr));background:var(--soft)}
+    #costs div{padding:14px 20px}
+    #costs .price{padding:1px 0;font-weight:600;white-space:nowrap}
+    #costs small{display:block;margin-top:4px}
+    #costs .yes{color:#20693d}
+    /* ============================================================
+       Table layout | pin player names on narrow screens
+       ============================================================ */
+    .scroll{overflow:auto;max-width:100%}
+    table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
+    th,td{padding:12px 13px;vertical-align:middle;border-bottom:1px solid #dbe3e6}
+    th{font-size:12px;letter-spacing:.35px;background:var(--ink);color:white;white-space:nowrap}
+    td{background:white}
+    tbody tr:nth-child(even) td{background:var(--soft)}
+    tbody tr:last-child td{border-bottom:0}
+    td:first-child{font-weight:bold}
+    #roster td:first-child,#roster th:first-child{position:sticky;left:0;min-width:154px;max-width:210px;box-shadow:1px 0 var(--line)}
+    #roster td:nth-child(2){min-width:135px}
+    #roster td:nth-child(8){min-width:215px}
+    #roster td:nth-child(n+9){white-space:nowrap}
+    #roster td small,#skills td small{display:block;font-size:12px;color:#8c2323}
+    #roster tr.out td{color:#6a7478;text-decoration:line-through}
+    #roster tr.mng td:first-child{color:#8c2323}
+    #skills td:first-child{width:25%;min-width:115px}
+    #games td:nth-child(3){min-width:220px}
+    .empty{padding:18px;color:var(--muted)}
+    details summary{cursor:pointer;list-style:none}
+    details summary:after{content:'+';font:22px Arial}
+    details[open] summary:after{content:'−'}
+    @media(max-width:900px){
+      #metrics{grid-template-columns:repeat(3,1fr)}#costs{grid-template-columns:repeat(2,1fr)}
+      #hero{gap:18px;padding:20px}#crest{width:100px;height:105px}
+      #hero .money{padding-left:16px}
+    }
+    @media(max-width:650px){
+      main{margin-top:12px;width:94%}#login{padding:24px}#login h1{font-size:27px}
+      #tools{gap:8px}#tools strong{width:100%}#tools .spacer{display:none}#tools .tag{margin-right:auto}
+      #choose{width:100%}#hero{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:17px}
+      #identity{grid-column:2}#crest{width:68px;height:80px}#crest[hidden]+#identity{grid-column:1/-1}
+      #hero .money{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;border:0;border-top:1px solid #ffffff45;padding:12px 0 0}
+      .heading{padding:12px;gap:5px}h2{font-size:17px}.metric{padding:10px 4px;font-size:12px}
+      .metric strong{font-size:18px}#costs div{padding:12px;font-size:13px}#costs small,.hint{font-size:12px}
+      #roster td:first-child,#roster th:first-child{min-width:116px;max-width:124px}td,th{padding:10px}
+    }
   </style>
 </head>
 <body>
-
-  <!-- ======================================================
-       FIREBASE LOGIN TEST — HTML
-       ====================================================== -->
-  <main class="card">
-    <h1>COACH PORTAL</h1>
-    <p style="text-align:center">FIREBASE AUTHENTICATION TEST</p>
-
-    <form id="login-form">
-      <label for="email">EMAIL ADDRESS</label>
-      <input id="email" type="email" autocomplete="username" required>
-
-      <label for="password">PASSWORD</label>
-      <input id="password" type="password" autocomplete="current-password" required>
-
-      <button id="login-button" type="submit">SIGN IN</button>
+<main>
+  <!-- ============================================================
+       Login | disabled until Firebase has initialised
+       ============================================================ -->
+  <section id="login">
+    <span class="tag">Rumble Bowl · Read-only test</span>
+    <h1>Coach Portal</h1>
+    <p>Sign in with your Firebase coach account.</p>
+    <form id="signin" method="post">
+      <label class="display" for="email">Email address</label>
+      <input type="email" id="email" autocomplete="username" required disabled>
+      <label class="display" for="password">Password</label>
+      <input type="password" id="password" autocomplete="current-password" required disabled>
+      <button id="enter" disabled>Sign in</button>
     </form>
-
-    <div id="message" class="message" role="status" aria-live="polite">Checking login status...</div>
-
-    <!-- PROFILE DISPLAY -->
-    <section id="profile" class="profile" hidden>
-      <h2>ACCOUNT VERIFIED</h2>
-      <p><strong>Coach:</strong> <span id="name"></span></p>
-      <p><strong>Email:</strong> <span id="profile-email"></span></p>
-      <p><strong>Role:</strong> <span id="role"></span></p>
-      <p><strong>Team IDs:</strong> <span id="teams"></span></p>
-      <p><strong>Status:</strong> <span id="status"></span></p>
-      <!-- ======================================================
-           APPS SCRIPT BACKEND VERIFICATION
-           ====================================================== -->
-      <button id="backend-test-button" type="button">TEST APPS SCRIPT BACKEND</button>
-      <!-- ======================================================
-           FIREBASE COACH PORTAL DATA TEST
-           ====================================================== -->
-      <button id="portal-test-button" type="button">TEST COACH PORTAL DATA</button>
-      <button id="logout-button" type="button">LOG OUT</button>
+  </section>
+  <nav id="tools" aria-label="Coach account" hidden>
+    <strong class="display">Rumble Bowl · Coach Portal</strong><span class="tag">Read only</span><span class="spacer"></span>
+    <label id="choose" hidden>Team <select id="team"></select></label>
+    <button id="refresh" type="button">Refresh</button><button id="logout" type="button">Log out</button>
+  </nav>
+  <p id="message" role="status" aria-live="polite">Connecting to Firebase…</p>
+  <noscript>Enable JavaScript to use the Coach Portal.</noscript>
+  <div id="dashboard" hidden></div>
+  <!-- ============================================================
+       Data is displayed through textContent. No league action controls.
+       ============================================================ -->
+  <template id="layout">
+    <header id="hero">
+      <img id="crest" alt="" hidden>
+      <div id="identity"><p id="season" class="display"></p><h1 id="name"></h1><p id="byline"></p></div>
+      <div class="money"><small>Current team value</small><strong id="value" class="display"></strong></div>
+    </header>
+    <section class="panel">
+      <div class="heading"><h2>Team management</h2><span class="hint" id="updated"></span></div>
+      <div id="metrics"></div><div id="costs"></div>
     </section>
-  </main>
-
-  <!-- ======================================================
-       FIREBASE IMPORTS — EXISTING SHARED CONFIG
-       ====================================================== -->
-  <script type="module">
-    import { app, db } from './shared/firebase-config.js';
-    import { getAuth, setPersistence, browserSessionPersistence, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-    import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
-
-    // ======================================================
-    // APPS SCRIPT FIREBASE TEST ENDPOINT
-    // ======================================================
+    <section class="panel">
+      <div class="heading"><h2>Team roster</h2><span class="hint" id="count"></span></div>
+      <div class="scroll" tabindex="0" id="roster"></div>
+    </section>
+    <details class="panel">
+      <summary class="heading"><h2>Skills &amp; traits</h2></summary>
+      <div class="scroll" tabindex="0" id="skills"></div>
+    </details>
+    <section class="panel">
+      <div class="heading"><h2>Player advancements</h2><span class="hint">Affordable options only</span></div>
+      <div class="scroll" tabindex="0" id="advances"></div>
+    </section>
+    <section class="panel">
+      <div class="heading"><h2>Fixtures</h2><span class="hint" id="gameCount"></span></div>
+      <div class="scroll" tabindex="0" id="games"></div>
+    </section>
+  </template>
+</main>
+<script type="module">
     const FIREBASE_TEST_WEBAPP_URL='https://script.google.com/macros/s/AKfycbyIKfYRgWgKTPnfLJ8r9laUtqhpWIS2v-Rc4ixt-YsnjQESTR--BrSuTifULzbJrqiO/exec';
+// ============================================================
+// DOM helpers | all league data is plain text
+// ============================================================
+const $=id=>document.getElementById(id);
+const text=(id,value)=>$(id).textContent=value;
+const gp=value=>value===''||!Number.isFinite(Number(value))?'—':Number(value).toLocaleString('en-GB')+' GP';
+const normal=value=>String(value||'').trim().toLowerCase();
+function add(parent,tag,value,cls=''){
+  const el=document.createElement(tag);
+  if(value!==undefined) el.textContent=value;
+  if(cls) el.className=cls;
+  parent.append(el);
+  return el;
+}
+function table(id,headers,rows,values,empty,decorate){
+  const container=$(id);
+  if(!rows.length){add(container,'p',empty,'empty');return;}
+  const grid=add(container,'table');
+  grid.setAttribute('aria-label',container.closest('section,details').querySelector('h2').textContent);
+  const head=add(add(grid,'thead'),'tr');
+  headers.forEach(label=>add(head,'th',label).scope='col');
+  const body=add(grid,'tbody');
+  rows.forEach(row=>{
+    const tr=add(body,'tr');
+    values(row).forEach(value=>add(tr,'td',value===''||value==null?'—':value));
+    if(decorate) decorate(tr,row);
+  });
+}
 
-    const auth=getAuth(app);
-    const $=id=>document.getElementById(id);
-    let stateVersion=0;
+// ============================================================
+// Team header and current management options
+// ============================================================
+function render(data){
+  $('dashboard').replaceChildren($('layout').content.cloneNode(true));
+  const t=data.team;
+  text('season',t.teamId+' · '+t.seasonId);
+  text('name',t.teamName);
+  text('byline',[t.race,data.coach.name&&'Coach '+data.coach.name].filter(Boolean).join(' · '));
+  text('value',gp(t.currentTeamValue));
+  const image=$('crest');
+  if(/^https:\/\/img1\.wsimg\.com\//i.test(t.logoUrl)){
+    image.onerror=()=>image.hidden=true;
+    image.hidden=false;
+    image.src=t.logoUrl;
+  }
+  text('updated','Loaded '+new Date(data.generatedAt).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}));
+  for(const [label,value] of [['Treasury',gp(t.treasury)],['Dedicated fans',t.dedicatedFans],['Re-rolls',t.rerolls],
+    ['Apothecary',t.apothecary],['Assistant coaches',t.assistantCoaches],['Cheerleaders',t.cheerleaders]]){
+    const box=add($('metrics'),'div',label,'metric');
+    add(box,'strong',value===''?'—':value);
+  }
+  data.purchases.forEach(p=>{
+    const box=add($('costs'),'div');
+    add(box,'b',p.label);
+    add(box,'div',gp(p.cost),'price');
+    add(box,'small',p.allowed===true?'Available':p.reason||'Unavailable',p.allowed===true?'yes':'');
+  });
 
-    // ======================================================
-    // UI HELPERS
-    // ======================================================
-    function message(text,error=false){$('message').textContent=text;$('message').className='message '+(error?'error':'success');}
-    function showSignedOut(){ $('login-form').hidden=false;$('profile').hidden=true;$('password').value='';$('login-button').disabled=false; }
-    function showProfile(data,user){
-      $('name').textContent=data.displayName||'-';
-      $('profile-email').textContent=user.email||'-';
-      $('role').textContent=data.role||'-';
-      $('teams').textContent=Array.isArray(data.teamIds)?data.teamIds.join(', '):'-';
-      $('status').textContent=data.active===true?'Active':'Inactive';
-      $('login-form').hidden=true;$('profile').hidden=false;
+  // ----------------------------------------------------------
+  // Match the coach roster order and distinguish career and unspent SPP.
+  // ----------------------------------------------------------
+  function rank(p){
+    const status=normal(p.status);
+    if(status==='dead') return 3;
+    if(['retired','released'].includes(status)) return 2;
+    return p.mng===true||normal(p.mng)==='yes'?1:0;
+  }
+  const roster=data.players.concat(data.journeymen.map(p=>({...p,jm:true})));
+  roster.sort((a,b)=>rank(a)-rank(b)||Number(a.number)-Number(b.number));
+  text('count',data.players.length+' records · '+data.players.filter(p=>rank(p)<2).length+' on roster · '+data.journeymen.length+' JM');
+  table('roster',['Player','Position','MA','ST','AG','PA','AV','Skills','SPP left','Career SPP','Value','Status'],roster,
+    p=>['#'+p.number+' '+p.playerName,p.position,p.ma,p.st,p.ag,p.pa,p.av,p.skills,p.spp,p.careerSpp,gp(p.value),rank(p)===1?'MNG':p.status],
+    'No players found.',(tr,p)=>{
+      tr.className=rank(p)>1?'out':rank(p)===1?'mng':'';
+      if(p.jm) add(tr.cells[0],'small','JM');
+      if(Number(p.niggling)>0) add(tr.cells[0],'small','NI+'+p.niggling);
+    });
+  table('skills',['Skill or trait','Quick explanation'],data.skillReference,s=>[s.skill,s.description],'No reference entries.',(tr,s)=>{
+    if(s.rulebookPage) add(tr.cells[0],'small',/^\d+$/.test(s.rulebookPage)?'RB p. '+s.rulebookPage:s.rulebookPage);
+    if(s.errataReference) add(tr.cells[1],'small',s.errataReference);
+  });
+  table('advances',['Player','SPP left','Advancement #','Options'],data.advancements,
+    p=>['#'+p.number+' '+p.playerName,p.availableSpp,p.nextAdvancement,p.options.map(o=>o.type+' ('+o.cost+' SPP)').join(' · ')],
+    'No players currently have enough SPP to advance.');
+  text('gameCount',data.games.length+' fixtures including byes');
+  table('games',['Round','Date','Home / away','Score','Status'],data.games,g=>{
+    if(g.isBye) return [g.round,'','Bye week','','BYE'];
+    const final=['completed','final','played','forfeit','forfeited'].includes(normal(g.status));
+    const score=final&&g.homeScore!==''&&g.awayScore!==''?g.homeScore+' – '+g.awayScore:'';
+    const date=/^\d{4}-\d\d-\d\d/.test(g.date)?g.date.slice(0,10).split('-').reverse().join('/'):g.date;
+    return [g.round,date,g.homeTeamName+' v '+g.awayTeamName,score,g.status];
+  },'No fixtures yet.');
+  $('dashboard').hidden=false;
+}
+
+// ============================================================
+// Session, cancellation and errors | never display tokens or raw replies
+// ============================================================
+let revision=0,request=null;
+function message(value,error=false){
+  text('message',value);
+  $('message').className=error?'error':'';
+}
+function clearTeam(){
+  revision++;
+  if(request) request.abort();
+  request=null;
+  $('dashboard').hidden=true;
+  $('dashboard').replaceChildren();
+  return revision;
+}
+function lockForm(disabled){
+  for(const field of $('signin').elements) field.disabled=disabled;
+}
+const errors={
+  REQUEST:'The preview request was rejected. Check the test files are from the same release.',
+  ACCESS:'Coach access denied. Check the active profile, email, role and assigned team.',
+  SEASON:'The team or fixtures do not match the active season. Check Teams, Games and Seasons.',
+  DATA:'The team could not be loaded. Check the Coach API and the team records.'
+};
+
+// ============================================================
+// Use an isolated Firebase session with the existing project config.
+// ============================================================
+async function start(){
+  const [{app},sdk,authSdk,store]=await Promise.all([
+    import('./shared/firebase-config.js'),
+    import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
+    import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js'),
+    import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js')
+  ]);
+  if(app.options.projectId!=='rumbletrain-blood-bowl') throw new Error();
+  const preview=sdk.initializeApp(app.options,'rumble-portal-preview');
+  const auth=authSdk.initializeAuth(preview,{persistence:authSdk.browserSessionPersistence});
+  const db=store.getFirestore(preview);
+  const current=(user,version)=>version===revision&&auth.currentUser===user;
+
+  // ----------------------------------------------------------
+  // Read the team picker from Firestore. Apps Script verifies all access again.
+  // ----------------------------------------------------------
+  async function load(user,wanted=''){
+    const version=clearTeam();
+    $('refresh').disabled=true;
+    $('team').disabled=true;
+    message('Checking your coach profile…');
+    let reason='Could not read your coach profile. Check Firestore access and try again.';
+    let timer;
+    try{
+      const snapshot=await store.getDocFromServer(store.doc(db,'coachUsers',user.uid));
+      if(!current(user,version)) return;
+      const profile=snapshot.exists()?snapshot.data():null;
+      reason=errors.ACCESS;
+      if(profile?.active!==true||!Array.isArray(profile.teamIds)) throw new Error();
+      const ids=[...new Set(profile.teamIds.filter(id=>typeof id==='string').map(id=>id.trim().toUpperCase()).filter(Boolean))];
+      if(!ids.length) throw new Error();
+      const id=ids.includes(wanted)?wanted:ids.length===1?ids[0]:'';
+      $('team').replaceChildren(...ids.map(value=>new Option(value,value)));
+      if(ids.length>1) $('team').prepend(new Option('Select a team',''));
+      $('choose').hidden=ids.length<2;
+      $('team').value=id;
+      if(!id){message('Select a team to load your roster.');return;}
+
+      // ------------------------------------------------------
+      // One read-only POST. No token in the URL, no JSONP or access code.
+      // ------------------------------------------------------
+      message('Loading '+id+' from Apps Script…');
+      reason='Your Firebase session could not be verified. Log out and sign in again.';
+      const idToken=await user.getIdToken();
+      if(!current(user,version)) return;
+      const controller=new AbortController();
+      request=controller;
+      timer=setTimeout(()=>controller.abort(),45000);
+      reason='No readable response from Apps Script. Check the test deployment and browser network access.';
+      const response=await fetch(FIREBASE_TEST_WEBAPP_URL,{
+        method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},credentials:'omit',redirect:'follow',
+        cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal,
+        body:JSON.stringify({action:'firebasePortalPreview',teamId:id,idToken})
+      });
+      if(!response.ok) throw new Error();
+      reason='Expected JSON. Check that the test deployment includes the new doPost branch.';
+      const data=await response.json();
+      if(!current(user,version)) return;
+      if(data?.ok!==true){
+        if(Object.hasOwn(errors,data?.error)) reason=errors[data.error];
+        throw new Error();
+      }
+      reason=errors.DATA;
+      if(String(data.team?.teamId||'').trim().toUpperCase()!==id) throw new Error();
+      render(data);
+      message('');
+    }catch(err){
+      if(!current(user,version)) return;
+      $('dashboard').hidden=true;
+      $('dashboard').replaceChildren();
+      if(reason===errors.ACCESS){$('team').replaceChildren();$('choose').hidden=true;}
+      message(err.name==='AbortError'?'Loading took over 45 seconds. Choose Refresh to retry.':reason,true);
+    }finally{
+      clearTimeout(timer);
+      if(current(user,version)){$('refresh').disabled=false;$('team').disabled=false;request=null;}
     }
+  }
 
-    // ======================================================
-    // EMAIL / PASSWORD LOGIN
-    // ======================================================
-    $('login-form').addEventListener('submit',async event=>{
-      event.preventDefault();
-      $('login-button').disabled=true;
-      message('Signing in...');
-      try{
-        await setPersistence(auth,browserSessionPersistence);
-        await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);
-      }catch(error){
-        showSignedOut();
-        message('Sign-in failed: '+(error.code||'Unknown authentication error'),true);
-      }
-    });
-
-    // ======================================================
-    // SESSION AND FIRESTORE PROFILE VERIFICATION
-    // ======================================================
-    onAuthStateChanged(auth,async user=>{
-      const version=++stateVersion;
-      if(!user){showSignedOut();message('Please sign in with your Firebase account.');return;}
-      message('Signed in. Checking Firestore coach profile...');
-      try{
-        const snapshot=await getDoc(doc(db,'coachUsers',user.uid));
-        if(version!==stateVersion)return;
-        if(!snapshot.exists())throw new Error('No coachUsers profile found for this UID.');
-        const profile=snapshot.data();
-        if(profile.active!==true)throw new Error('This coach account is inactive.');
-        if(!Array.isArray(profile.teamIds)||!profile.teamIds.length)throw new Error('No team is assigned to this account.');
-        showProfile(profile,user);
-        message('Firebase Authentication and Firestore profile verified successfully.');
-      }catch(error){
-        if(version!==stateVersion)return;
-        message('Profile verification failed: '+(error.code||error.message),true);
-        await signOut(auth);
-      }
-    });
-
-    // ======================================================
-    // LOGOUT
-    // ======================================================
-    $('logout-button').addEventListener('click',async()=>{
-      message('Signing out...');
-      try{await signOut(auth);}
-      catch(error){message('Logout failed: '+(error.code||error.message),true);}
-    });
-    
-    // ======================================================
-    // VERIFY FIREBASE ACCOUNT THROUGH APPS SCRIPT
-    // Uses form POST — token is never placed in the URL.
-    // ======================================================
-    $('backend-test-button').addEventListener('click',async()=>{
-      const button=$('backend-test-button');
-      button.disabled=true;
-
-      try{
-        const user=auth.currentUser;
-        if(!user) throw new Error('Please sign in first.');
-        if(!FIREBASE_TEST_WEBAPP_URL.startsWith('https://script.google.com/macros/s/')) throw new Error('Configure the Apps Script test URL.');
-
-        const token=await user.getIdToken();
-        const form=document.createElement('form');
-        form.method='POST';
-        form.action=FIREBASE_TEST_WEBAPP_URL;
-        form.target='_blank';
-        form.style.display='none';
-
-        [['action','firebaseAuthTest'],['idToken',token]].forEach(([name,value])=>{
-          const input=document.createElement('input');
-          input.type='hidden';input.name=name;input.value=value;
-          form.appendChild(input);
-        });
-
-        document.body.appendChild(form);
-        form.submit();
-        form.remove();
-        message('Backend verification submitted. Check the new browser tab.');
-      }catch(error){
-        message('Backend test failed: '+error.message,true);
-      }finally{
-        button.disabled=false;
-      }
-    });
-    
-    // ======================================================
-    // FIREBASE — TEST FULL COACH PORTAL DATA
-    // Read-only test through the Apps Script backend.
-    // ======================================================
-    $('portal-test-button').addEventListener('click',async()=>{
-      const button=$('portal-test-button');
-      button.disabled=true;
-
-      try{
-        const user=auth.currentUser;
-        if(!user) throw new Error('Please sign in first.');
-        if(!FIREBASE_TEST_WEBAPP_URL.startsWith('https://script.google.com/macros/s/')) throw new Error('Test URL not configured.');
-
-        const token=await user.getIdToken();
-        const form=document.createElement('form');
-        form.method='POST';
-        form.action=FIREBASE_TEST_WEBAPP_URL;
-        form.target='_blank';
-        form.style.display='none';
-
-        [['action','firebasePortalTest'],['idToken',token],['teamId','CAR']].forEach(([name,value])=>{
-          const input=document.createElement('input');
-          input.type='hidden';input.name=name;input.value=value;
-          form.appendChild(input);
-        });
-
-        document.body.appendChild(form);
-        form.submit();
-        form.remove();
-        message('Coach Portal data test submitted. Check the new browser tab.');
-      }catch(error){
-        message('Coach Portal test failed: '+error.message,true);
-      }finally{
-        button.disabled=false;
-      }
-    });
-  </script>
+  // ----------------------------------------------------------
+  // Sign-in, session restore, team switch, refresh and logout
+  // ----------------------------------------------------------
+  $('signin').onsubmit=async event=>{
+    event.preventDefault();
+    const password=$('password').value;
+    $('password').value='';
+    lockForm(true);
+    message('Signing in…');
+    try{await authSdk.signInWithEmailAndPassword(auth,$('email').value.trim(),password);}
+    catch(err){
+      lockForm(false);
+      message(err.code==='auth/too-many-requests'?'Too many attempts. Please try later.':'Sign-in failed. Check your email, password and connection.',true);
+    }
+  };
+  $('refresh').onclick=$('team').onchange=()=>{if(auth.currentUser) load(auth.currentUser,$('team').value);};
+  $('logout').onclick=async ()=>{
+    clearTeam();
+    $('logout').disabled=true;
+    $('refresh').disabled=true;
+    $('choose').hidden=true;
+    $('team').replaceChildren();
+    message('Signing out…');
+    try{await authSdk.signOut(auth);}
+    catch(err){message('Sign-out failed. Try Log out again.',true);}
+    finally{$('logout').disabled=false;}
+  };
+  authSdk.onAuthStateChanged(auth,user=>{
+    clearTeam();
+    $('signin').reset();
+    $('login').hidden=!!user;
+    $('tools').hidden=!user;
+    $('choose').hidden=true;
+    $('team').replaceChildren();
+    lockForm(!!user);
+    message('');
+    if(user) load(user);
+  });
+}
+window.addEventListener('pagehide',clearTeam);
+window.addEventListener('pageshow',event=>{if(event.persisted) location.reload();});
+start().catch(()=>message('Firebase could not start. Check the shared config, SDK imports and browser storage.',true));
+</script>
 </body>
 </html>
-
